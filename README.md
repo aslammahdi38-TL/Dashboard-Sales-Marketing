@@ -1,0 +1,69 @@
+# Dashboard Sales & Marketing
+
+Dashboard kinerja Sales & Marketing Tigalapan Indonesia: skor KPI, revenue, gross profit, brand, target per toko, CRM, akuisisi pelanggan, campaign, OPEX, action plan, dan laporan (Excel, PDF, CSV).
+
+```
+MOKA POS API  →  Google Apps Script  →  Google Spreadsheet (database)
+                        ↑↓ login, hak akses, audit trail
+              Dashboard di GitHub Pages (repo ini)
+```
+
+- **Repo ini** hanya berisi tampilan dan kode. Tidak ada data penjualan, nama pelanggan, angka target, atau kunci API.
+- **Spreadsheet** menyimpan semua data: riwayat penjualan, tarikan MOKA harian, lead, pelanggan, biaya, action plan, user, dan log.
+- **Apps Script** menarik MOKA tiap 30 menit dari server. Token MOKA disimpan di Script Properties dan tidak pernah dikirim ke browser.
+
+> **Jangan pernah mengunggah `data-awal-sm.json` atau token MOKA ke repo ini.** Repo publik bisa dibaca siapa saja.
+
+## Langkah pemasangan (sekali saja)
+
+1. **Spreadsheet.** Buat Google Sheet kosong, lalu buka *Extensions › Apps Script*.
+2. **Kode server.** Tempel isi `apps-script/Code.gs` ke `Code.gs`. Di *Project Settings*, centang *Show "appsscript.json" manifest file in editor*, lalu ganti isinya dengan `apps-script/appsscript.json`. Simpan.
+3. **Siapkan database.** Muat ulang spreadsheet, pilih menu *Dashboard S&M › 1. Siapkan database*, lalu setujui izin Google. Catat kode aktivasi yang muncul.
+4. **Token MOKA.** Pilih *Dashboard S&M › 2. Simpan token MOKA*, lalu tempel access token. Token diuji ke MOKA dulu sebelum disimpan.
+5. **Web App.** Di Apps Script pilih *Deploy › New deployment › Web app*. Execute as: **Me**. Who has access: **Anyone**. Salin URL yang berakhiran `/exec`, lalu tempel ke `API_URL` di `js/config.js`.
+6. **GitHub Pages.** *Settings › Pages › Deploy from a branch › main / (root)*.
+7. **Admin dan data awal.** Buka dashboard, buat akun admin dengan kode aktivasi, lalu pilih file `data-awal-sm.json`. User lain ditambahkan di *Settings › Hak akses*.
+
+"Anyone" pada langkah 5 berarti alamat server bisa dipanggil dari halaman ini. Data tetap hanya keluar untuk user yang sudah login, sesuai perannya.
+
+## Hak akses
+
+| Peran | Melihat | Mengisi dan mengubah |
+|---|---|---|
+| Super Admin | Semua menu | Semua, termasuk target, user, dan toko baru |
+| Board of Directors | Menu manajemen, kontak pelanggan disamarkan | Tidak ada |
+| Sales & Marketing Manager | Semua menu | Lead, pelanggan, CRM, campaign, biaya, action plan, sinkron MOKA, persetujuan biaya |
+| Sales Team | Sales, CRM, akuisisi | Lead, pelanggan, CRM |
+| Marketing Team | Campaign, OPEX, akuisisi | Campaign, pengajuan biaya |
+| CRM Team | CRM, akuisisi | Pelanggan, CRM, lead |
+
+Hak akses diperiksa di server untuk setiap baca dan simpan.
+
+## Cara data MOKA dijaga
+
+- Satu hari disimpan sebagai satu baris. Menarik ulang hari yang sama menimpa barisnya, jadi transaksi tidak bisa dobel.
+- Rincian item tiap toko dicocokkan dengan ringkasan penjualan resmi MOKA. Hari lalu yang selisihnya lebih dari Rp100 per toko tidak disimpan, dicatat di log, dan dicoba lagi pada jadwal berikutnya.
+- Tiga hari terakhir ditarik ulang sekali sehari untuk menangkap transaksi susulan. Refund yang lebih lama ditarik lewat *Settings › Integrasi MOKA*, maksimal 14 hari sekali jalan.
+- Outlet baru di MOKA yang belum dihitung muncul di *Settings › Toko baru*, lalu disambungkan ke targetnya.
+
+## Memperbarui
+
+| Yang berubah | Caranya |
+|---|---|
+| Tampilan | Ubah berkas di repo ini. GitHub Pages memperbarui sendiri dalam 1 sampai 2 menit. |
+| Kode server | Ubah `Code.gs` di Apps Script, lalu *Deploy › Manage deployments › Edit › New version*. URL tetap sama. |
+| Token MOKA | Menu spreadsheet *Simpan token MOKA*. |
+| Target total per brand, GP, OPEX, porsi | *Settings › KPI & target* di dashboard. |
+| Target per toko | *Settings › Hak akses › Perbarui data awal* dengan file baru. |
+
+## Isi repo
+
+| Berkas | Isi |
+|---|---|
+| `js/config.js` | Alamat server. Satu-satunya berkas yang perlu diisi. |
+| `js/core.js` | Periode, agregasi, target, dan mesin skor KPI |
+| `js/views1.js`, `js/views2.js` | Halaman |
+| `js/ui.js`, `css/app.css` | Grafik, tabel, formulir, tampilan |
+| `js/app.js` | Menu, formulir, impor, ekspor |
+| `js/platform.js` | Login dan sambungan ke server |
+| `apps-script/` | Kode server |
