@@ -1,0 +1,4 @@
+data-awal*.json
+*.xlsx
+*.csv
+.env
