@@ -151,8 +151,9 @@ function moka_(paths) {
       catch (e) { part.forEach(function (i) { out[i] = { ok: false, code: 0, msg: 'MOKA tidak dapat dihubungi' }; next.push(i); }); continue; }
       res.forEach(function (r, k) {
         var i = part[k], c = r.getResponseCode(), b = null; try { b = JSON.parse(r.getContentText()); } catch (e) { }
-        if (c === 200 && b && b.data) { out[i] = { ok: true, data: b.data }; return; }
-        out[i] = { ok: false, code: c, msg: c === 401 ? 'Token MOKA ditolak atau kedaluwarsa' : c === 429 ? 'MOKA membatasi jumlah panggilan' : 'MOKA HTTP ' + c };
+        var isi = b && typeof b === 'object' ? (has_(b, 'data') ? b.data : b) : null;    // jawaban profil tidak dibungkus "data"
+        if (c === 200 && isi) { out[i] = { ok: true, data: isi }; return; }
+        out[i] = { ok: false, code: c, msg: c === 401 ? 'Token MOKA ditolak atau kedaluwarsa' : c === 429 ? 'MOKA membatasi jumlah panggilan' : c === 200 ? 'Jawaban MOKA kosong' : 'MOKA HTTP ' + c };
         if (c === 429 || c >= 500 || c === 200) next.push(i);
       });
     }
