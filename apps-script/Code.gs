@@ -305,20 +305,23 @@ function crmOtomatis_(paksa) {
   var s = { ok: ok, msg: m.join('; ') || 'Tidak ada perubahan', at: Date.now() }; props_().setProperty('CRM_STATUS', JSON.stringify(s)); return s;
 }
 function hp_(s) { s = String(s || '').split(/[\/,;|]/)[0].replace(/\D/g, '').replace(/^0+/, '0'); if (s.charAt(0) === '0') s = '62' + s.slice(1); else if (s.charAt(0) === '8') s = '62' + s; s = s.replace(/^620+/, '62'); return /^628\d{7,11}$/.test(s) ? s : ''; }
-/* nomor member dari daftar pelanggan MOKA: satu putaran sehari, dicicil per 8 halaman sampai batas waktu, dilanjutkan pada jadwal berikutnya */
+/* nomor member dari daftar pelanggan MOKA: satu putaran sehari, dicicil paling banyak 8 halaman sekaligus sampai batas waktu, dilanjutkan pada jadwal berikutnya */
 var HP_HAL = 500;
 function hpTarik_(batas) {
   var p = props_(), td = String(today_()); if (p.getProperty('HP_HARI') === td) return ''; var B = blobs_(), N = JSON.parse(B.nama || '{}'), H = JSON.parse(B.hp || '{}'), asal = JSON.stringify(H), hal = Number(p.getProperty('HP_NEXT')) || 1, baca = 0, habis = false, galat = '';
   var pr = moka_(['/v1/profile/self'])[0], biz = pr.ok && pr.data.business_id; if (!biz) galat = pr.msg || 'Profil MOKA tidak terbaca';
+  /* bila MOKA menolak, jumlah halaman sekaligus dikurangi separuh; halaman yang gagal sendirian dilewati, tiga kali berturut-turut berarti berhenti */
+  var lebar = 8, gagal = 0, lompat = Number(p.getProperty('HP_LOMPAT')) || 0; if (hal === 1) lompat = 0;
   while (!habis && !galat && Date.now() < batas) {
-    var no = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return hal + i; }), R = moka_(no.map(function (n) { return '/v1/businesses/' + biz + '/customers?per_page=' + HP_HAL + '&page=' + n; }));
+    var no = []; for (var x = 0; x < lebar; x++) no.push(hal + x); var R = moka_(no.map(function (n) { return '/v1/businesses/' + biz + '/customers?per_page=' + HP_HAL + '&page=' + n; }));
     for (var i = 0; i < R.length; i++) {
-      if (!R[i].ok) { galat = R[i].msg; break; } var L = R[i].data.customers || []; baca += L.length;
+      if (!R[i].ok) { if (lebar > 1) { lebar = lebar / 2; break; } if (++gagal >= 3) { galat = R[i].msg; hal -= 2; lompat -= 2; break; } lompat++; hal++; continue; }
+      var L = R[i].data.customers || []; baca += L.length; gagal = 0;
       L.forEach(function (c) { var id = String(c.id), n = N[id]; if (!n || n[2] !== 'M' || c.is_deleted) return; var h = hp_(c.phone); if (h) H[id] = h; }); hal++;
       if (!L.length || R[i].data.completed) { habis = true; break; }
     }
   }
-  var isi = JSON.stringify(H); locked_(function () { if (isi !== asal) blob_('hp', isi); if (habis) { p.setProperty('HP_HARI', td); p.deleteProperty('HP_NEXT'); } else p.setProperty('HP_NEXT', String(hal)); p.setProperty('HP_STATUS', JSON.stringify({ at: Date.now(), n: Object.keys(H).length, baca: baca, hal: hal, selesai: habis, galat: galat })); });
+  var isi = JSON.stringify(H); locked_(function () { if (isi !== asal) blob_('hp', isi); if (habis) { p.setProperty('HP_HARI', td); p.deleteProperty('HP_NEXT'); p.deleteProperty('HP_LOMPAT'); } else { p.setProperty('HP_NEXT', String(hal)); p.setProperty('HP_LOMPAT', String(lompat)); } p.setProperty('HP_STATUS', JSON.stringify({ at: Date.now(), n: Object.keys(H).length, baca: baca, hal: hal, lompat: lompat, selesai: habis, galat: galat })); });
   return Object.keys(H).length + ' nomor';
 }
 function crmHp_(u) { need_(u, WRITE.crm); var B = blobs_(), a = JSON.parse(B.hpx || '{}'), b = JSON.parse(B.hp || '{}'); for (var k in b) a[k] = b[k]; return { hp: a, info: JSON.parse(props_().getProperty('HP_STATUS') || 'null') }; }
