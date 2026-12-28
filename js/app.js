@@ -11,7 +11,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('sm-'+k);local
 /* ---- render ---- */
 /* tiap halaman hanya menampilkan filter yang benar-benar memengaruhi isinya: p=periode, b=brand, s=toko */
 const FL={overview:'pbs',sales:'pbs',brand:'ps',gp:'pbs',akuisisi:'ps',campaign:'p',opex:'p',action:'p',laporan:'pbs',crm:'',tim:'',pengaturan:''};
-const fl=()=>S.view==='sales'&&tabOf('sl','kin')==='t27'?'':S.view==='crm'&&tabOf('crm','ret')==='db'?'s':S.view==='akuisisi'&&tabOf('ca','dash')!=='dash'?(tabOf('ca')==='lead'?'':'p'):FL[S.view];
+const fl=()=>S.view==='sales'&&tabOf('sl','kin')==='t27'?'':S.view==='crm'&&tabOf('crm','sum')==='db'?'s':S.view==='akuisisi'&&tabOf('ca','dash')!=='dash'?(tabOf('ca')==='lead'?'':'p'):FL[S.view];
 function filters(){const cust=S.preset==='custom',F0=$('#filters'),f=fl(),P=f.includes('p'),B=f.includes('b'),T=f.includes('s');F0.hidden=!f;if(!f)return;
  F0.innerHTML=(P?`<div class="seg" role="group" aria-label="Periode">${[['today','Hari ini'],['week','Minggu ini'],['month','Bulan ini'],['quarter','Kuartal ini'],['ytd','YTD'],['custom','Pilih tanggal']].map(p=>`<button data-preset="${p[0]}" aria-pressed="${S.preset===p[0]}">${p[1]}</button>`).join('')}</div>${cust?`<input type="date" id="d1" aria-label="Dari tanggal" value="${iso(range().from)}" min="2024-01-02" max="${iso(ASOF)}"><input type="date" id="d2" aria-label="Sampai tanggal" value="${iso(range().to)}" min="2024-01-02" max="${iso(ASOF)}">`:''}`:'')
  +(B?`<select class="sel" id="fb" aria-label="Brand">${[['kpi','3 brand KPI'],['TK','Tigalapan'],['MYNO','MYNO'],['GRAFIKA','Grafika'],['MAMU','MAMU'],['all','Semua brand']].map(o=>`<option value="${o[0]}" ${S.brand===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`:'')
@@ -55,10 +55,10 @@ const FD={
 };
 const uKey=(coll,v)=>{const p=coll==='leads'?v.contact:v.phone;return CFG.uniq==='phone'?phone(p):CFG.uniq==='email'?String(v.email||'').toLowerCase():String(v.name||'').trim().toLowerCase()};
 function dup(coll,v,id){const k=uKey(coll,v);if(!k)return null;const c=LIVE[coll].find(x=>x.id!==id&&uKey(coll,x)===k);return c||null}
-function openForm(coll,id,pre={}){const [t,f,chk,sm]=FD[coll](),cur=id?LIVE[coll].find(x=>x.id===id):null;if(id&&!cur)return;
+function openForm(coll,id,pre={},fd){const cur=id?LIVE[coll].find(x=>x.id===id):null;if(id&&!cur)return;const [t,f,chk,sm]=(fd||(coll==='crm'&&cur?.ket?fuForm:FD[coll]))();
  if(cur)for(const x of f)if(x.t==='select'&&cur[x.k]&&!x.o.includes(cur[x.k]))x.o=[...x.o,cur[x.k]];
  form((id?'Ubah ':'Tambah ')+t.toLowerCase(),f,cur||pre,async v=>{const e=chk(v);if(e)return e;if(coll==='leads'||coll==='customers'){if(CFG.uniq==='phone'&&phone(coll==='leads'?v.contact:v.phone).length<8)return'Nomor telepon tidak valid.';const d=dup(coll,v,id);if(d)return`Sudah ada pelanggan dengan data unik yang sama: ${d.name}.`}
-  await save(coll,id,v,sm(v));toast('Tersimpan')},id?async()=>{await del(coll,id,sm(cur));toast('Dihapus')}:null);FORM.coll=coll;FORM.id=id}
+  await save(coll,id,v,sm(v));toast('Tersimpan')},id?async()=>{await del(coll,id,sm(cur));toast('Dihapus')}:null);FORM.coll=coll;FORM.id=id;if(cur?.cid&&coll==='crm')FORM.cid=cur.cid}
 
 /* ---- sinkron MOKA lewat konektor, satu dokumen per hari ---- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -78,7 +78,7 @@ const LIB={x:[['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
 const load=k=>got[k]??=LIB[k].reduce((p,u)=>p.then(()=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u[0];s.integrity=u[1];s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{got[k]=null;no({message:'Pustaka ekspor gagal dimuat, cek koneksi.'})};document.head.append(s)})),Promise.resolve());
 const csvC=v=>{let s=String(v??'');if(typeof v==='string'&&/^[=+\-@\t]/.test(s))s="'"+s;return /[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 async function out(filename,data){DL??=await self.claude?.use?.('downloads');if(!DL)throw{message:'Unduhan tidak tersedia di tampilan ini.'};await DL.save({filename,data});toast('File siap: '+filename)}
-async function exportR(t){const id=S.rep||'bulanan',R=report(id),r=range(),fn=`${R.title.replace(/[^A-Za-z0-9 ]/g,'').replace(/ +/g,'_')}_${id==='target'?CFG.year:r.from+'-'+r.to}`;
+async function exportR(t){const id=S.rep||'bulanan',R=report(id);if(!R.tables.length)throw{message:'Datanya belum selesai dimuat.'};const r=range(),fn=`${R.title.replace(/[^A-Za-z0-9 ]/g,'').replace(/ +/g,'_')}_${id==='target'?CFG.year:typeof CXR!=='undefined'&&CXR[id]&&CX?CX.asOf:r.from+'-'+r.to}`;
  if(t==='csv')return out(fn+'.csv','\ufeff'+[[R.title],[R.sub],...R.tables.flatMap(x=>[[],[x.name],x.cols,...x.rows])].map(l=>l.map(csvC).join(',')).join('\r\n'));
  if(t==='xlsx'){await load('x');const w=XLSX.utils.book_new();for(const x of R.tables){const s=XLSX.utils.aoa_to_sheet([[R.title],[R.sub],[],x.cols,...x.rows]);s['!cols']=x.cols.map((c,i)=>({wch:Math.min(48,Math.max(c.length+2,...x.rows.slice(0,200).map(q=>String(q[i]??'').length+3)))}));for(const c in s)if(c[0]!=='!'&&s[c].t==='n')s[c].z=Number.isInteger(s[c].v)?'#,##0':'#,##0.00';XLSX.utils.book_append_sheet(w,s,x.name.slice(0,31))}return out(fn+'.xlsx',XLSX.write(w,{type:'array',bookType:'xlsx'}))}
  await load('p');const d=new jspdf.jsPDF({orientation:'landscape',unit:'pt',format:'a4'}),tx=s=>String(s).replace(/[–—]/g,'-').replace(/·/g,'|').replace(/÷/g,'/').replace(/×/g,'x');d.setFillColor(57,57,57);d.rect(0,0,842,62,'F');{const L=$('.logo img');if(L?.naturalWidth)try{d.addImage(L,'PNG',690,13,130,130*L.naturalHeight/L.naturalWidth)}catch(e){console.warn('logo',e)}}d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(17);d.text(tx(R.title),36,29);d.setFont('helvetica','normal');d.setFontSize(10);d.text(tx(R.sub),36,47);let y=84;d.setTextColor(38,38,38);
@@ -95,13 +95,15 @@ async function importF(file){const box=$('#impres');try{if(file.size>5e6)throw{m
   box.innerHTML=card('Hasil pemeriksaan file',`${good.length} baris siap disimpan, ${bad.length} dilewati`,(bad.length?`<ul>${bad.slice(0,15).map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:'')+(good.length?`<button class="btn p" id="impgo">Simpan ${good.length} lead</button>`:''));
   if(good.length)$('#impgo').onclick=async e=>{e.target.disabled=true;let n=0;try{if(!db)throw{code:'NODB'};for(const v of good.slice(0,1000)){await db.collection('leads').add({...v,by:UID||'',at:Date.now()});n++;e.target.textContent=`Menyimpan ${n} dari ${good.length}`}audit('Import','leads',`${n} lead dari ${file.name}`);toast(`${n} lead tersimpan`);const b=$('#impres');if(b)b.innerHTML=''}catch(x){toast(`${n} tersimpan. ${errMsg(x)}`,1)}}}catch(e){box.innerHTML=empty('File tidak bisa dipakai',esc(e.message||'Format tidak dikenali'))}}
 
+/* ---- belanja per pelanggan ---- */
+const getCx=()=>SMP.crm();
 /* ---- simpan pengaturan ---- */
 async function saveCfg(){const C=structuredClone(CFG),set=(p,v)=>{const a=p.split('.');let o=C;for(const k of a.slice(0,-1))o=o[k];o[a.at(-1)]=v};let ses=null;
  for(const e of $$('[data-cfg]')){const k=e.dataset.cfg;if(e.tagName==='SELECT'){set(k,e.value);continue}const v=+e.value;if(e.value===''||!(v>=0))return toast('Ada isian yang kosong atau bukan angka.',1);if(k.startsWith('season.')){(ses??=[])[+k.slice(7)]=v;continue}set(k,/^rev\.|^gp$|^opex$/.test(k)?Math.round(v*1e9):v)}
  if(ses){const T=sum(ses);if(Math.abs(T-100)>.3)return toast(`Pola bulanan berjumlah ${nf(T,2)}%, harus 100%.`,1);const o=$$('[data-cfg^="season."]').some(e=>e.value!==e.defaultValue);if(o)C.season=ses}
  for(const k of ['porNum','porDen']){const L=$$(`[data-por^="${k}|"]`);if(L.length){C[k]=L.filter(e=>e.checked).map(e=>e.dataset.por.split('|')[1]);if(!C[k].length)return toast('Pembilang dan penyebut minimal satu brand.',1)}}if($('#porValid'))C.porValid=$('#porValid').checked;
  if($('#cfg-sources'))C.sources=$('#cfg-sources').value.split(',').map(s=>s.trim().slice(0,40)).filter(Boolean);
- if(Math.abs(sum(Object.values(C.w))-100)>.01)return toast(`Total bobot ${nf(sum(Object.values(C.w)),1)}%, harus 100%.`,1);if(C.amber>C.green)return toast('Ambang kuning tidak boleh lebih tinggi dari hijau.',1);
+ if(Math.abs(sum(Object.values(C.w))-100)>.01)return toast(`Total bobot ${nf(sum(Object.values(C.w)),1)}%, harus 100%.`,1);if(!(C.crmDays[0]>0&&C.crmDays[1]>C.crmDays[0]&&C.crmDays[2]>C.crmDays[1]))return toast('Batas hari Unrepeat, Sleeping, dan Churn harus berurutan naik.',1);if(C.amber>C.green)return toast('Ambang kuning tidak boleh lebih tinggi dari hijau.',1);
  const D={...C,segRows:C.seg.map(v=>({v}))};delete D.seg;try{if(!db)throw{code:'NODB'};await db.doc('config/kpi').set(D);audit('Ubah','pengaturan','Target dan aturan KPI');toast('Pengaturan tersimpan')}catch(e){toast(errMsg(e),1)}}
 
 /* ---- toko baru ---- */

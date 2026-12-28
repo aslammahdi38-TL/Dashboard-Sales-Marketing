@@ -26,7 +26,7 @@ const wtime=t=>t?new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Makassar',day:'
 /* angka target bawaan dibaca dari data/ref.json (hasil file Target 2027), bukan ditulis di kode */
 const DEF={year:2027,rev:{TK:0,MYNO:0,GRAFIKA:0,MAMU:0},gp:0,opex:0,portion:0,outlets:[],
  w:{rev:40,gp:30,opex:15,por:15},rule:{rev:'higher',gp:'higher',opex:'lower',por:'higher'},lo:{rev:95,gp:95,opex:70,por:95},hi:{rev:110,gp:110,opex:100,por:120},
- cap:100,green:100,amber:90,under:70,minComplete:90,porNum:['MYNO','GRAFIKA'],porDen:['TK','MYNO','GRAFIKA'],porValid:false,season:null,grafikaStart:20270101,uniq:'phone',
+ crmDays:[31,61,91],cap:100,green:100,amber:90,under:70,minComplete:90,porNum:['MYNO','GRAFIKA'],porDen:['TK','MYNO','GRAFIKA'],porValid:false,season:null,grafikaStart:20270101,uniq:'phone',
  rfm:{r:[60,30,14,7],f:[2,4,8,15],m:[1e6,3e6,1e7,3e7]},
  seg:[['Champions',4,5,4,5,4,5],['Loyal Customers',3,5,4,5,2,5],['Can\'t Lose Them',1,2,4,5,4,5],['Potential Loyalists',4,5,2,3,1,5],['New Customers',5,5,1,1,1,5],['Promising Customers',3,4,1,1,1,5],['At Risk',1,3,2,5,2,5],['Hibernating',2,3,1,3,1,5],['Lost Customers',1,1,1,5,1,5]],sources:[]};
 let CFG=structuredClone(DEF);
