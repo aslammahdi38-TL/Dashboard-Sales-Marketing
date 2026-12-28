@@ -46,6 +46,23 @@ Hak akses diperiksa di server untuk setiap baca dan simpan.
 - Tiga hari terakhir ditarik ulang sekali sehari untuk menangkap transaksi susulan. Refund yang lebih lama ditarik lewat *Settings › Integrasi MOKA*, maksimal 14 hari sekali jalan.
 - Outlet baru di MOKA yang belum dihitung muncul di *Settings › Toko baru*, lalu disambungkan ke targetnya.
 
+## Data CRM
+
+Menu CRM (Ringkasan, perbandingan tahun, Catatan FU) memakai dua spreadsheet lain yang hanya dibaca:
+
+- **Data pelanggan MOKA**: tab `Pelanggan`, `Pelanggan_Bulanan`, dan `Pelanggan_Berjalan`. Diperiksa tiap 30 menit; hanya bulan yang berubah yang dibaca ulang.
+- **Follow-up tim CRM**: tab yang namanya diawali `DONE FU`, `SLEEPING CUSTOMER`, atau `LIST FU` (yang tidak disembunyikan). Nomor telepon tidak disalin.
+
+Alamat keduanya diisi di spreadsheet lewat menu *Dashboard S&M › 3. Sumber data CRM*, tidak pernah di repo ini. Akun Google pemilik server harus punya akses ke keduanya.
+
+| Istilah | Arti |
+|---|---|
+| B2B | Customer member MOKA (kode MK) |
+| Aktif | Belanja minimal satu kali di bulan itu |
+| Repeat purchase rate | Customer dengan 2 nota atau lebih ÷ customer aktif bulan itu |
+| Repeat order | Nota kedua dan seterusnya di bulan itu |
+| Unrepeat, Sleeping, Churn | 31–60, 61–90, 91+ hari tanpa belanja. Batasnya diubah di *Settings › RFM* |
+
 ## Memperbarui
 
 | Yang berubah | Caranya |
@@ -63,6 +80,7 @@ Hak akses diperiksa di server untuk setiap baca dan simpan.
 | `js/config.js` | Alamat server. Satu-satunya berkas yang perlu diisi. |
 | `js/core.js` | Periode, agregasi, target, dan mesin skor KPI |
 | `js/views1.js`, `js/views2.js` | Halaman |
+| `js/crm2.js` | CRM: ringkasan, perbandingan tahun, catatan FU |
 | `js/ui.js`, `css/app.css` | Grafik, tabel, formulir, tampilan |
 | `js/app.js` | Menu, formulir, impor, ekspor |
 | `js/platform.js` | Login dan sambungan ke server |
