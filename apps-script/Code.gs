@@ -13,7 +13,7 @@ var AK = [['by', 'Diisi Oleh', 's'], ['at', 'Waktu Simpan', 'n']];
 var COL = {
   leads: { sheet: 'Lead', cols: [['id', 'ID', 's'], ['date', 'Tanggal', 's'], ['campaign', 'Campaign', 's'], ['channel', 'Channel', 's'], ['source', 'Sumber', 's'], ['brand', 'Brand', 's'], ['store', 'Toko', 's'], ['name', 'Nama Pelanggan', 's'], ['contact', 'Kontak', 's'], ['lead', 'Status Lead', 's'], ['conv', 'Status Konversi', 's'], ['value', 'Nilai Pembelian Pertama', 'n'], ['pic', 'PIC', 's']].concat(AK) },
   customers: { sheet: 'Pelanggan', cols: [['id', 'ID', 's'], ['cid', 'ID Pelanggan', 's'], ['name', 'Nama', 's'], ['phone', 'Telepon', 's'], ['email', 'Email', 's'], ['gender', 'Gender', 's'], ['dob', 'Tanggal Lahir', 's'], ['location', 'Lokasi', 's'], ['store', 'Toko', 's'], ['first', 'Pembelian Pertama', 's'], ['last', 'Pembelian Terakhir', 's'], ['trx', 'Total Transaksi', 'n'], ['spend', 'Total Belanja', 'n'], ['brand', 'Brand Favorit', 's'], ['status', 'Status', 's'], ['source', 'Sumber', 's'], ['pic', 'PIC CRM', 's']].concat(AK) },
-  crm: { sheet: 'Aktivitas CRM', cols: [['id', 'ID', 's'], ['date', 'Tanggal', 's'], ['customer', 'Pelanggan', 's'], ['type', 'Jenis Aktivitas', 's'], ['pic', 'PIC', 's'], ['desc', 'Keterangan', 's'], ['follow', 'Tanggal Follow Up', 's'], ['status', 'Status', 's'], ['outcome', 'Hasil', 's']].concat(AK) },
+  crm: { sheet: 'Aktivitas CRM', cols: [['id', 'ID', 's'], ['date', 'Tanggal', 's'], ['customer', 'Pelanggan', 's'], ['type', 'Jenis Aktivitas', 's'], ['pic', 'PIC', 's'], ['desc', 'Keterangan', 's'], ['follow', 'Tanggal Follow Up', 's'], ['status', 'Status', 's'], ['outcome', 'Hasil', 's']].concat(AK, [['cid', 'ID Pelanggan MOKA', 's'], ['cat', 'Kategori Pelanggan', 's'], ['ket', 'Keterangan FU', 's']]) },
   campaigns: { sheet: 'Campaign', cols: [['id', 'ID', 's'], ['name', 'Nama Campaign', 's'], ['objective', 'Tujuan', 's'], ['brand', 'Brand', 's'], ['start', 'Mulai', 's'], ['end', 'Selesai', 's'], ['channel', 'Channel', 's'], ['status', 'Status', 's'], ['budget', 'Budget', 'n'], ['spend', 'Realisasi Biaya', 'n'], ['ads', 'Belanja Iklan', 'n'], ['target', 'Target Revenue', 'n'], ['reach', 'Reach', 'n'], ['engagement', 'Engagement', 'n'], ['leads', 'Leads', 'n'], ['newc', 'Pelanggan Baru', 'n'], ['revenue', 'Revenue Teratribusi', 'n'], ['pic', 'PIC', 's']].concat(AK) },
   expenses: { sheet: 'Biaya Marketing', cols: [['id', 'ID', 's'], ['date', 'Tanggal', 's'], ['campaign', 'Campaign', 's'], ['category', 'Kategori', 's'], ['brand', 'Brand', 's'], ['desc', 'Keterangan', 's'], ['amount', 'Nilai', 'n'], ['vendor', 'Vendor', 's'], ['pic', 'PIC', 's'], ['doc', 'Dokumen', 's'], ['status', 'Status', 's']].concat(AK) },
   actions: { sheet: 'Action Plan', cols: [['id', 'ID', 's'], ['kpi', 'KPI', 's'], ['pic', 'PIC', 's'], ['problem', 'Masalah', 's'], ['root', 'Akar Masalah', 's'], ['action', 'Tindakan', 's'], ['start', 'Mulai', 's'], ['due', 'Tenggat', 's'], ['expected', 'Hasil yang Diharapkan', 's'], ['progress', 'Progress', 'n'], ['status', 'Status', 's'], ['evidence', 'Bukti', 's']].concat(AK) },
@@ -23,12 +23,13 @@ var COL = {
 var DAY = { sheet: 'MOKA Harian', cols: [['d', 'Tanggal', 'n'], ['net', 'Revenue Bersih', 'n'], ['nt', 'Jumlah Nota', 'n'], ['partial', 'Hari Berjalan', 'b'], ['at', 'Waktu Tarik', 'n'], ['by', 'Oleh', 's'], ['rows', 'Toko x Brand (JSON)', 'j'], ['nota', 'Nota (JSON)', 'j'], ['cat', 'Kategori (JSON)', 'j'], ['unk', 'Outlet Belum Dipetakan (JSON)', 'j']] };
 var CONF = { sheet: 'Pengaturan', cols: [['id', 'Kunci', 's'], ['value', 'Isi (JSON)', 'j']] };
 var BASE = { sheet: 'Data Awal', cols: [['key', 'Data', 's'], ['part', 'Bagian', 'n'], ['isi', 'Isi', 's']] };
+var CRMB = { sheet: 'Data CRM', cols: BASE.cols };
 var USERS = { sheet: 'User', cols: [['id', 'Username', 's'], ['name', 'Nama', 's'], ['role', 'Peran', 's'], ['active', 'Aktif', 'b'], ['created', 'Dibuat', 's']] };
 var KEYS = ['facts', 'ref', 'customers2026', 'register2026'];
 
 /* ---------- peran: diperiksa di server untuk setiap baca dan tulis ---------- */
 var ROLES = ['admin', 'bod', 'manager', 'sales', 'marketing', 'crm'];
-var READ = { leads: ['admin', 'bod', 'manager', 'sales', 'marketing', 'crm'], customers: ['admin', 'bod', 'manager', 'sales', 'crm'], crm: ['admin', 'bod', 'manager', 'sales', 'crm'], campaigns: ROLES, expenses: ['admin', 'bod', 'manager', 'marketing'], actions: ['admin', 'bod', 'manager'], sync_logs: ['admin', 'manager'], audit: ['admin', 'manager'], customers2026: ['admin', 'bod', 'manager', 'sales', 'crm'], register2026: ['admin', 'bod', 'manager', 'marketing'] };
+var READ = { leads: ['admin', 'bod', 'manager', 'sales', 'marketing', 'crm'], crmx: ['admin', 'bod', 'manager', 'sales', 'crm'], customers: ['admin', 'bod', 'manager', 'sales', 'crm'], crm: ['admin', 'bod', 'manager', 'sales', 'crm'], campaigns: ROLES, expenses: ['admin', 'bod', 'manager', 'marketing'], actions: ['admin', 'bod', 'manager'], sync_logs: ['admin', 'manager'], audit: ['admin', 'manager'], customers2026: ['admin', 'bod', 'manager', 'sales', 'crm'], register2026: ['admin', 'bod', 'manager', 'marketing'] };
 var WRITE = { leads: ['admin', 'manager', 'sales', 'crm'], customers: ['admin', 'manager', 'sales', 'crm'], crm: ['admin', 'manager', 'sales', 'crm'], campaigns: ['admin', 'manager', 'marketing'], expenses: ['admin', 'manager', 'marketing'], actions: ['admin', 'manager'], sync_logs: ['admin', 'manager'], config: ['admin'] };
 var APPROVER = ['admin', 'manager'];
 function need_(u, l) { if (!l || l.indexOf(u.role) < 0) fail_('Peran Anda tidak mengizinkan tindakan ini.'); }
@@ -60,6 +61,8 @@ function sheet_(def) {
 /* posisi kolom dibaca dari judulnya, jadi urutan kolom boleh diubah di spreadsheet */
 function head_(sh, def) {
   var w = Math.max(1, sh.getLastColumn()), h = sh.getRange(1, 1, 1, w).getValues()[0].map(function (x) { return String(x).trim().toLowerCase(); });
+  def.cols.forEach(function (c) { if (['cid', 'cat', 'ket'].indexOf(c[0]) < 0 || def.sheet !== COL.crm.sheet || h.indexOf(c[1].toLowerCase()) >= 0) return;   // kolom catatan FU ditambahkan sendiri ke sheet lama
+    w++; if (sh.getMaxColumns() < w) sh.insertColumnsAfter(sh.getMaxColumns(), 1); sh.getRange(1, w, sh.getMaxRows(), 1).setNumberFormat('@'); sh.getRange(1, w, 1, 1).setValues([[c[1]]]); h.push(c[1].toLowerCase()); });
   var pos = def.cols.map(function (c) { return h.indexOf(c[1].toLowerCase()); });
   if (pos.indexOf(-1) >= 0) fail_('Judul kolom "' + def.cols[pos.indexOf(-1)][1] + '" tidak ada di sheet ' + def.sheet + '. Kembalikan judul kolomnya.');
   return { w: w, pos: pos };
@@ -105,7 +108,7 @@ function locked_(f) { var l = LockService.getScriptLock(); l.waitLock(25000); tr
 /* perubahan langsung di spreadsheet ikut terbaca dashboard */
 function onEdit(e) { try { var n = e.range.getSheet().getName(); for (var c in COL) if (COL[c].sheet === n) bump_(c); if (n === CONF.sheet) bump_('config'); if (n === USERS.sheet) bump_('users'); } catch (x) { } }
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Dashboard S&M').addItem('1. Siapkan database', 'setup').addItem('2. Simpan token MOKA', 'simpanToken').addItem('Tarik data MOKA sekarang', 'tarikManual')
+  SpreadsheetApp.getUi().createMenu('Dashboard S&M').addItem('1. Siapkan database', 'setup').addItem('2. Simpan token MOKA', 'simpanToken').addItem('3. Sumber data CRM', 'sumberCrm').addItem('Tarik data MOKA sekarang', 'tarikManual')
     .addSeparator().addItem('Lihat kode aktivasi admin', 'lihatKode').addToUi();
 }
 
@@ -113,7 +116,7 @@ function onOpen() {
 function tell_(m) { try { SpreadsheetApp.getUi().alert(m); } catch (e) { console.log(m); } }
 function setup() {
   var kode = locked_(function () {
-    var p = props_(); for (var k in COL) sheet_(COL[k]); [DAY, CONF, BASE, USERS].forEach(sheet_);
+    var p = props_(); for (var k in COL) sheet_(COL[k]); [DAY, CONF, BASE, USERS, CRMB].forEach(sheet_);
     if (!p.getProperty('SECRET')) p.setProperty('SECRET', Utilities.getUuid() + Utilities.getUuid());
     if (!p.getProperty('ADMIN_READY') && !p.getProperty('SETUP_CODE')) p.setProperty('SETUP_CODE', Utilities.getUuid().replace(/-/g, '').slice(0, 10).toUpperCase());
     ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'tarikOtomatis') ScriptApp.deleteTrigger(t); });
@@ -212,8 +215,93 @@ function tarikOtomatis() {
   if (deep && !nerr) p.setProperty('DEEP', String(td));
   var full = done.filter(function (x) { return x !== td; });
   if ((nerr && (!prev || prev.msg !== err)) || full.length) locked_(function () { append_(COL.sync_logs, [{ id: newId_(), by: 'Otomatis', at: Date.now(), from: list[0], to: list[list.length - 1], status: !nerr ? 'Sukses' : done.length ? 'Sebagian' : 'Gagal', records: rec, failed: nerr, diff: 0, error: nerr ? err : '' }]); bump_('sync_logs'); });
-  return status_(!nerr, nerr ? err : done.length + ' hari ditarik, ' + rec + ' baris.');
+  var hasil = status_(!nerr, nerr ? err : done.length + ' hari ditarik, ' + rec + ' baris.');
+  if (Date.now() - t0 < 150000) crmOtomatis_(false);
+  return hasil;
 }
+
+/* ---------- CRM: belanja pelanggan per bulan dan catatan follow-up tim ----------
+   Sumber 1: spreadsheet data direksi (tab Pelanggan, Pelanggan_Bulanan, Pelanggan_Berjalan), diisi dari MOKA setiap subuh.
+   Sumber 2: spreadsheet follow-up tim CRM. Keduanya hanya dibaca. Nomor telepon tidak pernah disalin. */
+var CRM_MULAI = '2025-11', TOP_LAIN = 60;
+function sumber_() { var r = read_(CONF).filter(function (x) { return x.id === 'sumber'; })[0]; return r && r.value || {}; }
+function idSheet_(t) { var m = String(t || '').match(/[-\w]{25,}/); return m ? m[0] : ''; }
+function sumberCrm() {
+  var ui = SpreadsheetApp.getUi(), v = sumber_(), q = function (t, d) { var r = ui.prompt('Sumber data CRM', t, ui.ButtonSet.OK_CANCEL); return r.getSelectedButton() === ui.Button.OK ? r.getResponseText().trim() : null; };
+  var a = q('Link spreadsheet data pelanggan MOKA. Kosongkan bila tidak berubah.'); if (a === null) return; var b = q('Link spreadsheet follow-up tim CRM. Bila lebih dari satu (misalnya 2026 dan 2027), pisahkan dengan koma. Kosongkan bila tidak berubah.'); if (b === null) return;
+  var n = { pelanggan: a ? idSheet_(a) : v.pelanggan || '', fu: b ? b.split(',').map(idSheet_).filter(Boolean) : v.fu || [] };
+  [n.pelanggan].concat(n.fu).filter(Boolean).forEach(function (i) { SpreadsheetApp.openById(i).getName(); });
+  locked_(function () { var o = read_(CONF).filter(function (x) { return x.id === 'sumber'; })[0]; if (o) writeAt_(CONF, o._r, { id: 'sumber', value: n }); else append_(CONF, [{ id: 'sumber', value: n }]); });
+  tell_(crmOtomatis_(true).msg);
+}
+function blob_(key, isi) { var old = read_(CRMB).filter(function (x) { return x.key === key; }).map(function (x) { return x._r; }), L = []; for (var i = 0, n = 0; i < isi.length || !n; i += 45000) L.push({ key: key, part: n++, isi: '~' + isi.slice(i, i + 45000) }); append_(CRMB, L); removeRows_(CRMB, old); }
+function blobs_() { var R = {}; read_(CRMB).forEach(function (x) { (R[x.key] = R[x.key] || [])[x.part] = x.isi.slice(1); }); for (var k in R) R[k] = R[k].join(''); return R; }
+function kunci_(n) { return String(n || '').toLowerCase().replace(/^\s*(mk|mbr|rt)\s*[\d.,\s]*/, '').replace(/[^a-z0-9]/g, ''); }
+function bln_(v) { return Object.prototype.toString.call(v) === '[object Date]' ? Utilities.formatDate(v, TZ, 'yyyy-MM') : String(v).trim().slice(0, 7); }
+/* deretan baris per bulan, supaya hanya bulan yang berubah yang dibaca ulang */
+function deret_(sh) { var n = sh ? sh.getLastRow() - 1 : 0, o = {}; if (n < 1) return o; var v = sh.getRange(2, 1, n, 1).getValues(), p = null; for (var i = 0; i < n; i++) { var m = bln_(v[i][0]); if (!/^\d{4}-\d\d$/.test(m)) { p = null; continue; } if (m !== p) (o[m] = o[m] || []).push([i + 2, 0]); o[m][o[m].length - 1][1]++; p = m; } return o; }
+function isiBulan_(sh, runs) { var L = []; (runs || []).forEach(function (r) { L = L.concat(sh.getRange(r[0], 1, r[1], 7).getValues()); }); return L; }
+function jumlah_(L) { return L.reduce(function (a, r) { return a + uang_(r[4]); }, 0); }
+function hitungBulan_(m, L, jenis) {
+  var C = {}, O = [], to = 0, agg = {}; L.forEach(function (r) { var id = String(r[2]), o = String(r[1]), n = Number(r[3]) || 0, v = uang_(r[4]), a = Number(r[5]) || 0, b = Number(r[6]) || 0, x = C[id] = C[id] || { n: 0, v: 0, a: 99, b: 0, s: {} }; x.n += n; x.v += v; x.a = Math.min(x.a, a); x.b = Math.max(x.b, b); x.s[o] = (x.s[o] || 0) + v; to = Math.max(to, b); });
+  var lain = [], out = [], baris = function (id) { var x = C[id], top = Object.keys(x.s).sort(function (p, q) { return x.s[q] - x.s[p]; })[0], k = O.indexOf(top); if (k < 0) k = O.push(top) - 1; return [id, Math.round(x.v), x.n, x.a, x.b, k].join(','); };
+  Object.keys(C).forEach(function (id) { var x = C[id], j = id === '0' || !id ? 'X' : jenis[id] || 'L', g = agg[j] = agg[j] || [0, 0, 0, 0]; g[0]++; g[1] += x.v; g[2] += x.n; if (x.n > 1) g[3]++; if (j === 'M') out.push(baris(id)); else if (j !== 'X') lain.push(id); });
+  lain.sort(function (p, q) { return C[q].v - C[p].v; }).slice(0, TOP_LAIN).forEach(function (id) { out.push(baris(id)); }); for (var j in agg) agg[j][1] = Math.round(agg[j][1]);
+  return { m: m, to: to, agg: agg, o: O, c: out.join(';') };
+}
+function crmPelanggan_(paksa) {
+  var id = sumber_().pelanggan, p = props_(); if (!id) return 'sumber pelanggan belum diatur';
+  var S = SpreadsheetApp.openById(id), B = S.getSheetByName('Pelanggan_Bulanan'), J = S.getSheetByName('Pelanggan_Berjalan'), P = S.getSheetByName('Pelanggan'); if (!B || !J || !P) fail_('Tab Pelanggan_Bulanan, Pelanggan_Berjalan, atau Pelanggan tidak ditemukan di sumber data CRM.');
+  var rb = deret_(B), rj = deret_(J), sig = JSON.parse(p.getProperty('CRM_SIG') || '{}'), cnt = function (r) { return (r || []).reduce(function (a, x) { return a + x[1]; }, 0); }, td = today_(), kini = String(td).slice(0, 4) + '-' + String(td).slice(4, 6), lalu = String(add_(Number(kini.replace('-', '') + '01'), -1)), M = {}; lalu = lalu.slice(0, 4) + '-' + lalu.slice(4, 6);
+  Object.keys(rb).concat(Object.keys(rj)).forEach(function (m) { if (m >= CRM_MULAI) M[m] = cnt(rb[m]) + '/' + cnt(rj[m]); });
+  var segar = p.getProperty('CRM_HARI') !== String(td), list = Object.keys(M).sort().filter(function (m) { return paksa || sig[m] !== M[m] || (segar && (m === kini || m === lalu)); }); if (!list.length) return '';
+  var n = P.getLastRow() - 1, v = P.getRange(2, 1, n, 4).getValues(), jenis = {}, nama = {}; for (var i = 0; i < n; i++) { var c = String(v[i][0]), t = String(v[i][2]); jenis[c] = t === 'Member' ? 'M' : t === 'Retail' ? 'R' : 'L'; nama[c] = [String(v[i][1]).trim().slice(0, 70), String(v[i][3])]; }
+  var harian = null, baru = {}; list.forEach(function (m) {
+    var b = isiBulan_(B, rb[m]), j = isiBulan_(J, rj[m]), L = b.concat(j);
+    if (b.length && j.length) {      // pergantian bulan: bulan yang sama bisa sementara ada di dua tab. Dipilih yang cocok dengan penjualan harian MOKA
+      harian = harian || read_(DAY); var pre = Number(m.replace('-', '')), ref = harian.filter(function (x) { return Math.floor(x.d / 100) === pre && !x.partial; }).reduce(function (a, x) { return a + (x.net || 0); }, 0);
+      L = [b, j, b.concat(j)].map(function (x) { return [Math.abs(jumlah_(x) - ref), x]; }).sort(function (x, y) { return x[0] - y[0]; })[0][1];
+    }
+    baru[m] = hitungBulan_(m, L, jenis);
+  });
+  var isi = blobs_(), ids = {}; for (var k in isi) if (k.slice(0, 2) === 'm:' && !baru[k.slice(2)]) baru['=' + k] = JSON.parse(isi[k]);
+  for (var q in baru) if (baru[q].c) baru[q].c.split(';').forEach(function (x) { ids[x.slice(0, x.indexOf(','))] = 1; });
+  var N = {}; Object.keys(ids).forEach(function (c) { N[c] = nama[c] ? [nama[c][0], nama[c][1], jenis[c]] : ['(tanpa nama) ' + c, '', 'L']; });
+  locked_(function () { list.forEach(function (m) { blob_('m:' + m, JSON.stringify(baru[m])); sig[m] = M[m]; }); blob_('nama', JSON.stringify(N)); p.setProperty('CRM_SIG', JSON.stringify(sig)); bump_('crmx'); });
+  var akhir = list.indexOf(kini) >= 0 ? Number(kini.replace('-', '')) * 100 + baru[kini].to : 0; if (akhir >= add_(td, -1) || Number(Utilities.formatDate(new Date(), TZ, 'H')) >= 12) p.setProperty('CRM_HARI', String(td));
+  return list.length + ' bulan pelanggan dibaca';
+}
+var BULAN = ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember'];
+function tglId_(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]') return Number(Utilities.formatDate(v, TZ, 'yyyyMMdd'));
+  var m = String(v || '').trim().toLowerCase().match(/^(\d{1,2})[\s\/.-]*([a-z]+|\d{1,2})[\s\/.-]*(\d{4})/); if (!m) return 0;
+  var b = /\d/.test(m[2]) ? Number(m[2]) : BULAN.findIndex(function (x) { return x.slice(0, 3) === m[2].slice(0, 3) || (m[2].slice(0, 3) === 'nop' && x === 'november'); }) + 1; if (!(b >= 1 && b <= 12)) return 0;
+  var d = Number(m[3]) * 1e4 + b * 100 + Number(m[1]); return d > 20200101 && d < 20991231 && add_(d, 0) === d ? d : 0;
+}
+var KET = [[/^no\s*resp|^tidak merespon/i, 'No Respon'], [/done|sudah transaksi/i, 'Done Transaksi'], [/tidak terdaftar/i, 'Nomor tidak terdaftar'], [/kompetitor/i, 'Beralih ke kompetitor'], [/sepi/i, 'Sepi orderan'], [/sesuai permintaan/i, 'Orderan sesuai permintaan'], [/kendala internal/i, 'Kendala internal'], [/kendala pelayanan/i, 'Kendala pelayanan'], [/kebutuhan beralih/i, 'Kebutuhan beralih'], [/usaha lain/i, 'Punya usaha lain'], [/konveksi sendiri/i, 'Sudah punya konveksi sendiri'], [/tutup/i, 'WS tutup'], [/kualitas/i, 'Kualitas produk'], [/ada stok/i, 'Masih ada stok'], [/cabang lain/i, 'Order di cabang lain']];
+function ket_(s) { s = String(s || '').trim(); if (!s || s === '-') return 'Belum diisi'; for (var i = 0; i < KET.length; i++) if (KET[i][0].test(s)) return KET[i][1]; return 'Lainnya'; }
+function tanpaHp_(s) { return String(s || '').trim().replace(/\s+/g, ' ').replace(/\+?\d[\d\s.-]{7,}\d/g, '[nomor disembunyikan]').slice(0, 240); }
+function crmFu_() {
+  var S = sumber_().fu || [], rows = [], ada = {}, kembar = {}, dbl = 0, rusak = 0, nm = {}; if (!S.length) return 'sumber follow-up belum diatur';
+  var N = JSON.parse(blobs_().nama || '{}'); Object.keys(N).forEach(function (c) { if (N[c][2] === 'M') { var k = kunci_(N[c][0]); if (k) nm[k] = has_(nm, k) ? '' : c; } });
+  var tabs = []; S.forEach(function (id) { SpreadsheetApp.openById(id).getSheets().forEach(function (sh) { var n = sh.getName().trim(); if (/^DONE FU/i.test(n)) tabs.push([0, sh, '']); else if (/^SLEEPING CUSTOMER/i.test(n)) tabs.push([1, sh, 'S']); else if (/^LIST FU/i.test(n) && !sh.isSheetHidden()) tabs.push([2, sh, '']); }); });
+  tabs.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (t) {
+    var sh = t[1], last = sh.getLastRow(), w = sh.getLastColumn(); if (last < 2) return; var v = sh.getRange(1, 1, last, w).getValues(), h = -1, H; for (var i = 0; i < Math.min(6, last); i++) { H = v[i].map(function (x) { return String(x).trim().toLowerCase(); }); if (H.indexOf('nama customer') >= 0 && H.indexOf('tanggal fu') >= 0) { h = i; break; } } if (h < 0) return;
+    var ix = function (re) { for (var i = 0; i < H.length; i++) if (re.test(H[i])) return i; return -1; }, c = { d: ix(/^tanggal fu$/), k: ix(/^kategori$/), s: ix(/^cabang$|^kota$/), p: ix(/^pj$/), n: ix(/^nama customer$/), r: ix(/^(respon|feedback)/), g: ix(/^kategori feedback$/) };
+    for (var j = h + 1; j < last; j++) {
+      var q = v[j], g = function (k) { return c[k] < 0 ? '' : q[c[k]]; }, n = String(g('n')).trim(), isi = String(g('g')).trim() || String(g('r')).trim(); if (!n || (!g('d') && !isi)) continue; if (!isi && t[0]) continue;
+      var d = tglId_(g('d')), K = kunci_(n), kat = t[2] || (/sleep/i.test(g('k')) ? 'S' : /unrep/i.test(g('k')) ? 'U' : /churn/i.test(g('k')) ? 'C' : ''), res = tanpaHp_(g('r')), ke = ket_(g('g') || g('r')), s = [d, K, kat, ke, res].join('|'); if (has_(kembar, s)) { dbl++; continue; } if (t[0] === 2 && has_(ada, K + d)) continue; kembar[s] = 1; ada[K + d] = 1; if (!d) rusak++;
+      rows.push([d, kat, String(g('s')).trim().slice(0, 24), String(g('p')).trim().slice(0, 30), nm[K] ? '' : n.slice(0, 70), ke, res.toLowerCase().replace(/[^a-z]/g, '') === ke.toLowerCase().replace(/[^a-z]/g, '') ? '' : res, nm[K] || '']);
+    }
+  });
+  rows.sort(function (a, b) { return b[0] - a[0]; }); var isi = JSON.stringify({ dbl: dbl, rusak: rusak, rows: rows }), sg = sha_(isi), p = props_(); if (p.getProperty('CRM_FU') === sg) return '';
+  locked_(function () { blob_('fu', isi); p.setProperty('CRM_FU', sg); bump_('crmx'); }); return rows.length + ' catatan follow-up dibaca';
+}
+function crmOtomatis_(paksa) {
+  var m = [], ok = true; [function () { return crmPelanggan_(paksa); }, crmFu_].forEach(function (f, i) { try { var x = f(); if (x) m.push(x); } catch (e) { ok = false; m.push((i ? 'Catatan follow-up: ' : 'Data pelanggan: ') + String(e.message || e).slice(0, 160)); } });
+  var s = { ok: ok, msg: m.join('; ') || 'Tidak ada perubahan', at: Date.now() }; props_().setProperty('CRM_STATUS', JSON.stringify(s)); return s;
+}
+function crm_(u) { need_(u, READ.customers2026); var B = blobs_(), o = { rev: props_().getProperty('rev_crmx') || '1', nama: B.nama || '{}', fu: B.fu || 'null', bulan: [] }; Object.keys(B).sort().forEach(function (k) { if (k.slice(0, 2) === 'm:') o.bulan.push(B[k]); }); return o; }
 
 /* ---------- login ---------- */
 function hex_(b) { return b.map(function (x) { return ('0' + (x & 255).toString(16)).slice(-2); }).join(''); }
@@ -258,9 +346,9 @@ function phone_(p) { var s = String(p || '').replace(/\D/g, ''); if (s.indexOf('
 function samar_(v) { v = String(v || ''); return v ? '•••' + v.slice(-3) : ''; }
 function data_(q, u) {
   var P = props_().getProperties(), known = q.revs || {}, R = {}, out = {};
-  Object.keys(COL).concat(['config', 'moka_days', 'users', 'base']).forEach(function (c) { if (READ[c] && READ[c].indexOf(u.role) < 0) return; R[c] = P['rev_' + c] || '1'; });
+  Object.keys(COL).concat(['config', 'moka_days', 'users', 'base', 'crmx']).forEach(function (c) { if (READ[c] && READ[c].indexOf(u.role) < 0) return; R[c] = P['rev_' + c] || '1'; });
   Object.keys(R).forEach(function (c) {
-    if (String(known[c]) === R[c] || c === 'base') return;
+    if (String(known[c]) === R[c] || c === 'base' || c === 'crmx') return;
     if (c === 'config') { out.config = cfg_(); return; }
     if (c === 'users') return;
     if (c === 'moka_days') { var min = add_(today_(), -HARI_KATEGORI), since = Number(q.mat) || 0; out.moka_days = read_(DAY).filter(function (x) { return x.at > since; }).map(function (x) { var o = strip_(x); if (o.d < min) delete o.cat; delete o.nt; delete o.net; return o; }); return; }
@@ -268,7 +356,7 @@ function data_(q, u) {
     if (u.role === 'bod') L.forEach(function (o) { ['contact', 'phone', 'email'].forEach(function (k) { if (o[k]) o[k] = samar_(o[k]); }); });
     out[c] = L;
   });
-  var res = { revs: R, data: out, me: pub_(u), moka: JSON.parse(P.MOKA_STATUS || 'null'), token: !!P.MOKA_ACCESS_TOKEN, siap: !!P.AS_OF };
+  var res = { revs: R, data: out, me: pub_(u), moka: JSON.parse(P.MOKA_STATUS || 'null'), crm: R.crmx ? JSON.parse(P.CRM_STATUS || 'null') : null, token: !!P.MOKA_ACCESS_TOKEN, siap: !!P.AS_OF };
   if (READ.audit.indexOf(u.role) >= 0 && known.users !== R.users) { var U = users_(); res.names = {}; U.forEach(function (x) { res.names[x.id] = x.name; }); if (u.role === 'admin') res.users = U.map(strip_); }
   return res;
 }
@@ -337,6 +425,8 @@ function handle_(q) {
   var u = auth_(q.t0);
   if (q.a === 'data') return data_(q, u);
   if (q.a === 'base') return base_(u);
+  if (q.a === 'crm') return crm_(u);
+  if (q.a === 'crmSegar') { need_(u, ['admin', 'manager', 'crm']); return crmOtomatis_(false); }
   if (q.a === 'tarik') return tarik_(q, u);
   if (q.a === 'kategori') return kategori_(q);
   if (q.a === 'put') return locked_(function () { return put_(q, u); });
