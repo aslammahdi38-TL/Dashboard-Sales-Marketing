@@ -51,9 +51,10 @@ Hak akses diperiksa di server untuk setiap baca dan simpan.
 Menu CRM (Ringkasan, perbandingan tahun, Catatan FU) memakai dua spreadsheet lain yang hanya dibaca:
 
 - **Data pelanggan MOKA**: tab `Pelanggan`, `Pelanggan_Bulanan`, dan `Pelanggan_Berjalan`. Diperiksa tiap 30 menit; hanya bulan yang berubah yang dibaca ulang.
-- **Follow-up tim CRM**: tab yang namanya diawali `DONE FU`, `SLEEPING CUSTOMER`, atau `LIST FU` (yang tidak disembunyikan). Nomor telepon tidak disalin.
-
+- **Follow-up tim CRM**: tab yang namanya diawali `DONE FU`, `SLEEPING CUSTOMER`, atau `LIST FU` (yang tidak disembunyikan). 
 Alamat keduanya diisi di spreadsheet lewat menu *Dashboard S&M › 3. Sumber data CRM*, tidak pernah di repo ini. Akun Google pemilik server harus punya akses ke keduanya.
+
+Nomor WhatsApp member diambil dari daftar pelanggan MOKA (satu putaran sehari, dicicil) dan dilengkapi sheet tim. Nomor hanya dikirim ke Super Admin, Manager, Sales, dan CRM Team, tidak disimpan di browser, dan tidak ikut di file unduhan. Dashboard hanya membuka chat; pesan selalu dikirim oleh orangnya sendiri.
 
 | Istilah | Arti |
 |---|---|
@@ -61,6 +62,11 @@ Alamat keduanya diisi di spreadsheet lewat menu *Dashboard S&M › 3. Sumber dat
 | Aktif | Belanja minimal satu kali di bulan itu |
 | Repeat purchase rate | Customer dengan 2 nota atau lebih ÷ customer aktif bulan itu |
 | Repeat order | Nota kedua dan seterusnya di bulan itu |
+| Pelanggan kembali | B2B yang belanja lagi setelah 3 bulan penuh tanpa belanja, atau pilihan jeda 61+ hari |
+| Mengecil | Rata-rata 3 bulan tutup terakhir di bawah 50% rata-rata 6 bulan sebelumnya (minimal Rp1 jt per bulan) |
+| Berhenti | Syarat minimal yang sama, 60 hari atau lebih tanpa belanja |
+| Toko asal | Toko dengan belanja terbesar dalam 6 bulan sebelum periode |
+| Pindah toko | Belanja terbesar di periode ini bukan di toko asal |
 | Unrepeat, Sleeping, Churn | 31–60, 61–90, 91+ hari tanpa belanja. Batasnya diubah di *Settings › RFM* |
 
 ## Memperbarui
@@ -81,6 +87,7 @@ Alamat keduanya diisi di spreadsheet lewat menu *Dashboard S&M › 3. Sumber dat
 | `js/core.js` | Periode, agregasi, target, dan mesin skor KPI |
 | `js/views1.js`, `js/views2.js` | Halaman |
 | `js/crm2.js` | CRM: ringkasan, perbandingan tahun, catatan FU |
+| `js/crm3.js` | CRM: pelanggan kembali, mengecil dan berhenti, antar toko, WhatsApp |
 | `js/ui.js`, `css/app.css` | Grafik, tabel, formulir, tampilan |
 | `js/app.js` | Menu, formulir, impor, ekspor |
 | `js/platform.js` | Login dan sambungan ke server |
