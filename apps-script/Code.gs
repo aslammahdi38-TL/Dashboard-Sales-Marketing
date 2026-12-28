@@ -217,12 +217,14 @@ function tarikOtomatis() {
   if ((nerr && (!prev || prev.msg !== err)) || full.length) locked_(function () { append_(COL.sync_logs, [{ id: newId_(), by: 'Otomatis', at: Date.now(), from: list[0], to: list[list.length - 1], status: !nerr ? 'Sukses' : done.length ? 'Sebagian' : 'Gagal', records: rec, failed: nerr, diff: 0, error: nerr ? err : '' }]); bump_('sync_logs'); });
   var hasil = status_(!nerr, nerr ? err : done.length + ' hari ditarik, ' + rec + ' baris.');
   if (Date.now() - t0 < 150000) crmOtomatis_(false);
+  if (Date.now() - t0 < 200000) try { hpTarik_(t0 + 280000); } catch (e) { props_().setProperty('HP_STATUS', JSON.stringify({ at: Date.now(), galat: String(e.message || e).slice(0, 160) })); }
   return hasil;
 }
 
 /* ---------- CRM: belanja pelanggan per bulan dan catatan follow-up tim ----------
    Sumber 1: spreadsheet data direksi (tab Pelanggan, Pelanggan_Bulanan, Pelanggan_Berjalan), diisi dari MOKA setiap subuh.
-   Sumber 2: spreadsheet follow-up tim CRM. Keduanya hanya dibaca. Nomor telepon tidak pernah disalin. */
+   Sumber 2: spreadsheet follow-up tim CRM. Keduanya hanya dibaca.
+   Nomor WhatsApp member: dari daftar pelanggan MOKA, dilengkapi sheet tim. Hanya dikirim ke peran yang boleh mencatat FU. */
 var CRM_MULAI = '2025-11', TOP_LAIN = 60;
 function sumber_() { var r = read_(CONF).filter(function (x) { return x.id === 'sumber'; })[0]; return r && r.value || {}; }
 function idSheet_(t) { var m = String(t || '').match(/[-\w]{25,}/); return m ? m[0] : ''; }
@@ -243,8 +245,8 @@ function deret_(sh) { var n = sh ? sh.getLastRow() - 1 : 0, o = {}; if (n < 1) r
 function isiBulan_(sh, runs) { var L = []; (runs || []).forEach(function (r) { L = L.concat(sh.getRange(r[0], 1, r[1], 7).getValues()); }); return L; }
 function jumlah_(L) { return L.reduce(function (a, r) { return a + uang_(r[4]); }, 0); }
 function hitungBulan_(m, L, jenis) {
-  var C = {}, O = [], to = 0, agg = {}; L.forEach(function (r) { var id = String(r[2]), o = String(r[1]), n = Number(r[3]) || 0, v = uang_(r[4]), a = Number(r[5]) || 0, b = Number(r[6]) || 0, x = C[id] = C[id] || { n: 0, v: 0, a: 99, b: 0, s: {} }; x.n += n; x.v += v; x.a = Math.min(x.a, a); x.b = Math.max(x.b, b); x.s[o] = (x.s[o] || 0) + v; to = Math.max(to, b); });
-  var lain = [], out = [], baris = function (id) { var x = C[id], top = Object.keys(x.s).sort(function (p, q) { return x.s[q] - x.s[p]; })[0], k = O.indexOf(top); if (k < 0) k = O.push(top) - 1; return [id, Math.round(x.v), x.n, x.a, x.b, k].join(','); };
+  var C = {}, O = [], to = 0, agg = {}; L.forEach(function (r) { var id = String(r[2]), o = String(r[1]), n = Number(r[3]) || 0, v = uang_(r[4]), a = Number(r[5]) || 0, b = Number(r[6]) || 0, x = C[id] = C[id] || { n: 0, v: 0, a: 99, b: 0, s: {} }; x.n += n; x.v += v; x.a = Math.min(x.a, a); x.b = Math.max(x.b, b); var z = x.s[o] = x.s[o] || [0, 0]; z[0] += v; z[1] += n; to = Math.max(to, b); });
+  var lain = [], out = [], baris = function (id) { var x = C[id], t = Object.keys(x.s).sort(function (p, q) { return x.s[q][0] - x.s[p][0]; }), ix = function (o) { var k = O.indexOf(o); return k < 0 ? O.push(o) - 1 : k; }, b = [id, Math.round(x.v), x.n, x.a, x.b, ix(t[0])]; if (t.length > 1) b.push(t.map(function (o) { return [ix(o), Math.round(x.s[o][0]), x.s[o][1]].join(':'); }).join('|')); return b.join(','); };
   Object.keys(C).forEach(function (id) { var x = C[id], j = id === '0' || !id ? 'X' : jenis[id] || 'L', g = agg[j] = agg[j] || [0, 0, 0, 0]; g[0]++; g[1] += x.v; g[2] += x.n; if (x.n > 1) g[3]++; if (j === 'M') out.push(baris(id)); else if (j !== 'X') lain.push(id); });
   lain.sort(function (p, q) { return C[q].v - C[p].v; }).slice(0, TOP_LAIN).forEach(function (id) { out.push(baris(id)); }); for (var j in agg) agg[j][1] = Math.round(agg[j][1]);
   return { m: m, to: to, agg: agg, o: O, c: out.join(';') };
@@ -252,7 +254,7 @@ function hitungBulan_(m, L, jenis) {
 function crmPelanggan_(paksa) {
   var id = sumber_().pelanggan, p = props_(); if (!id) return 'sumber pelanggan belum diatur';
   var S = SpreadsheetApp.openById(id), B = S.getSheetByName('Pelanggan_Bulanan'), J = S.getSheetByName('Pelanggan_Berjalan'), P = S.getSheetByName('Pelanggan'); if (!B || !J || !P) fail_('Tab Pelanggan_Bulanan, Pelanggan_Berjalan, atau Pelanggan tidak ditemukan di sumber data CRM.');
-  var rb = deret_(B), rj = deret_(J), sig = JSON.parse(p.getProperty('CRM_SIG') || '{}'), cnt = function (r) { return (r || []).reduce(function (a, x) { return a + x[1]; }, 0); }, td = today_(), kini = String(td).slice(0, 4) + '-' + String(td).slice(4, 6), lalu = String(add_(Number(kini.replace('-', '') + '01'), -1)), M = {}; lalu = lalu.slice(0, 4) + '-' + lalu.slice(4, 6);
+  var rb = deret_(B), rj = deret_(J), sig = JSON.parse(p.getProperty('CRM_SIG2') || '{}'), cnt = function (r) { return (r || []).reduce(function (a, x) { return a + x[1]; }, 0); }, td = today_(), kini = String(td).slice(0, 4) + '-' + String(td).slice(4, 6), lalu = String(add_(Number(kini.replace('-', '') + '01'), -1)), M = {}; lalu = lalu.slice(0, 4) + '-' + lalu.slice(4, 6);
   Object.keys(rb).concat(Object.keys(rj)).forEach(function (m) { if (m >= CRM_MULAI) M[m] = cnt(rb[m]) + '/' + cnt(rj[m]); });
   var segar = p.getProperty('CRM_HARI') !== String(td), list = Object.keys(M).sort().filter(function (m) { return paksa || sig[m] !== M[m] || (segar && (m === kini || m === lalu)); }); if (!list.length) return '';
   var n = P.getLastRow() - 1, v = P.getRange(2, 1, n, 4).getValues(), jenis = {}, nama = {}; for (var i = 0; i < n; i++) { var c = String(v[i][0]), t = String(v[i][2]); jenis[c] = t === 'Member' ? 'M' : t === 'Retail' ? 'R' : 'L'; nama[c] = [String(v[i][1]).trim().slice(0, 70), String(v[i][3])]; }
@@ -267,7 +269,7 @@ function crmPelanggan_(paksa) {
   var isi = blobs_(), ids = {}; for (var k in isi) if (k.slice(0, 2) === 'm:' && !baru[k.slice(2)]) baru['=' + k] = JSON.parse(isi[k]);
   for (var q in baru) if (baru[q].c) baru[q].c.split(';').forEach(function (x) { ids[x.slice(0, x.indexOf(','))] = 1; });
   var N = {}; Object.keys(ids).forEach(function (c) { N[c] = nama[c] ? [nama[c][0], nama[c][1], jenis[c]] : ['(tanpa nama) ' + c, '', 'L']; });
-  locked_(function () { list.forEach(function (m) { blob_('m:' + m, JSON.stringify(baru[m])); sig[m] = M[m]; }); blob_('nama', JSON.stringify(N)); p.setProperty('CRM_SIG', JSON.stringify(sig)); bump_('crmx'); });
+  locked_(function () { list.forEach(function (m) { blob_('m:' + m, JSON.stringify(baru[m])); sig[m] = M[m]; }); blob_('nama', JSON.stringify(N)); p.setProperty('CRM_SIG2', JSON.stringify(sig)); bump_('crmx'); });
   var akhir = list.indexOf(kini) >= 0 ? Number(kini.replace('-', '')) * 100 + baru[kini].to : 0; if (akhir >= add_(td, -1) || Number(Utilities.formatDate(new Date(), TZ, 'H')) >= 12) p.setProperty('CRM_HARI', String(td));
   return list.length + ' bulan pelanggan dibaca';
 }
@@ -282,18 +284,19 @@ var KET = [[/^no\s*resp|^tidak merespon/i, 'No Respon'], [/done|sudah transaksi/
 function ket_(s) { s = String(s || '').trim(); if (!s || s === '-') return 'Belum diisi'; for (var i = 0; i < KET.length; i++) if (KET[i][0].test(s)) return KET[i][1]; return 'Lainnya'; }
 function tanpaHp_(s) { return String(s || '').trim().replace(/\s+/g, ' ').replace(/\+?\d[\d\s.-]{7,}\d/g, '[nomor disembunyikan]').slice(0, 240); }
 function crmFu_() {
-  var S = sumber_().fu || [], rows = [], ada = {}, kembar = {}, dbl = 0, rusak = 0, nm = {}; if (!S.length) return 'sumber follow-up belum diatur';
+  var S = sumber_().fu || [], rows = [], ada = {}, kembar = {}, dbl = 0, rusak = 0, nm = {}, hpx = {}; if (!S.length) return 'sumber follow-up belum diatur';
   var N = JSON.parse(blobs_().nama || '{}'); Object.keys(N).forEach(function (c) { if (N[c][2] === 'M') { var k = kunci_(N[c][0]); if (k) nm[k] = has_(nm, k) ? '' : c; } });
   var tabs = []; S.forEach(function (id) { SpreadsheetApp.openById(id).getSheets().forEach(function (sh) { var n = sh.getName().trim(); if (/^DONE FU/i.test(n)) tabs.push([0, sh, '']); else if (/^SLEEPING CUSTOMER/i.test(n)) tabs.push([1, sh, 'S']); else if (/^LIST FU/i.test(n) && !sh.isSheetHidden()) tabs.push([2, sh, '']); }); });
   tabs.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (t) {
     var sh = t[1], last = sh.getLastRow(), w = sh.getLastColumn(); if (last < 2) return; var v = sh.getRange(1, 1, last, w).getValues(), h = -1, H; for (var i = 0; i < Math.min(6, last); i++) { H = v[i].map(function (x) { return String(x).trim().toLowerCase(); }); if (H.indexOf('nama customer') >= 0 && H.indexOf('tanggal fu') >= 0) { h = i; break; } } if (h < 0) return;
-    var ix = function (re) { for (var i = 0; i < H.length; i++) if (re.test(H[i])) return i; return -1; }, c = { d: ix(/^tanggal fu$/), k: ix(/^kategori$/), s: ix(/^cabang$|^kota$/), p: ix(/^pj$/), n: ix(/^nama customer$/), r: ix(/^(respon|feedback)/), g: ix(/^kategori feedback$/) };
+    var ix = function (re) { for (var i = 0; i < H.length; i++) if (re.test(H[i])) return i; return -1; }, c = { d: ix(/^tanggal fu$/), k: ix(/^kategori$/), s: ix(/^cabang$|^kota$/), p: ix(/^pj$/), n: ix(/^nama customer$/), r: ix(/^(respon|feedback)/), g: ix(/^kategori feedback$/), h: ix(/^no hp|^telepon|^phone/) };
     for (var j = h + 1; j < last; j++) {
       var q = v[j], g = function (k) { return c[k] < 0 ? '' : q[c[k]]; }, n = String(g('n')).trim(), isi = String(g('g')).trim() || String(g('r')).trim(); if (!n || (!g('d') && !isi)) continue; if (!isi && t[0]) continue;
-      var d = tglId_(g('d')), K = kunci_(n), kat = t[2] || (/sleep/i.test(g('k')) ? 'S' : /unrep/i.test(g('k')) ? 'U' : /churn/i.test(g('k')) ? 'C' : ''), res = tanpaHp_(g('r')), ke = ket_(g('g') || g('r')), s = [d, K, kat, ke, res].join('|'); if (has_(kembar, s)) { dbl++; continue; } if (t[0] === 2 && has_(ada, K + d)) continue; kembar[s] = 1; ada[K + d] = 1; if (!d) rusak++;
+      var d = tglId_(g('d')), K = kunci_(n), hp = hp_(g('h')); if (hp && nm[K] && (!hpx[nm[K]] || d > hpx[nm[K]][1])) hpx[nm[K]] = [hp, d]; var kat = t[2] || (/sleep/i.test(g('k')) ? 'S' : /unrep/i.test(g('k')) ? 'U' : /churn/i.test(g('k')) ? 'C' : ''), res = tanpaHp_(g('r')), ke = ket_(g('g') || g('r')), s = [d, K, kat, ke, res].join('|'); if (has_(kembar, s)) { dbl++; continue; } if (t[0] === 2 && has_(ada, K + d)) continue; kembar[s] = 1; ada[K + d] = 1; if (!d) rusak++;
       rows.push([d, kat, String(g('s')).trim().slice(0, 24), String(g('p')).trim().slice(0, 30), nm[K] ? '' : n.slice(0, 70), ke, res.toLowerCase().replace(/[^a-z]/g, '') === ke.toLowerCase().replace(/[^a-z]/g, '') ? '' : res, nm[K] || '']);
     }
   });
+  for (var z in hpx) hpx[z] = hpx[z][0]; var hs = JSON.stringify(hpx), hg = sha_(hs); if (props_().getProperty('CRM_HPX') !== hg) locked_(function () { blob_('hpx', hs); props_().setProperty('CRM_HPX', hg); });
   rows.sort(function (a, b) { return b[0] - a[0]; }); var isi = JSON.stringify({ dbl: dbl, rusak: rusak, rows: rows }), sg = sha_(isi), p = props_(); if (p.getProperty('CRM_FU') === sg) return '';
   locked_(function () { blob_('fu', isi); p.setProperty('CRM_FU', sg); bump_('crmx'); }); return rows.length + ' catatan follow-up dibaca';
 }
@@ -301,6 +304,24 @@ function crmOtomatis_(paksa) {
   var m = [], ok = true; [function () { return crmPelanggan_(paksa); }, crmFu_].forEach(function (f, i) { try { var x = f(); if (x) m.push(x); } catch (e) { ok = false; m.push((i ? 'Catatan follow-up: ' : 'Data pelanggan: ') + String(e.message || e).slice(0, 160)); } });
   var s = { ok: ok, msg: m.join('; ') || 'Tidak ada perubahan', at: Date.now() }; props_().setProperty('CRM_STATUS', JSON.stringify(s)); return s;
 }
+function hp_(s) { s = String(s || '').split(/[\/,;|]/)[0].replace(/\D/g, '').replace(/^0+/, '0'); if (s.charAt(0) === '0') s = '62' + s.slice(1); else if (s.charAt(0) === '8') s = '62' + s; s = s.replace(/^620+/, '62'); return /^628\d{7,11}$/.test(s) ? s : ''; }
+/* nomor member dari daftar pelanggan MOKA: satu putaran sehari, dicicil per 8 halaman sampai batas waktu, dilanjutkan pada jadwal berikutnya */
+var HP_HAL = 500;
+function hpTarik_(batas) {
+  var p = props_(), td = String(today_()); if (p.getProperty('HP_HARI') === td) return ''; var B = blobs_(), N = JSON.parse(B.nama || '{}'), H = JSON.parse(B.hp || '{}'), asal = JSON.stringify(H), hal = Number(p.getProperty('HP_NEXT')) || 1, baca = 0, habis = false, galat = '';
+  var pr = moka_(['/v1/profile/self'])[0], biz = pr.ok && pr.data.business_id; if (!biz) galat = pr.msg || 'Profil MOKA tidak terbaca';
+  while (!habis && !galat && Date.now() < batas) {
+    var no = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return hal + i; }), R = moka_(no.map(function (n) { return '/v1/businesses/' + biz + '/customers?per_page=' + HP_HAL + '&page=' + n; }));
+    for (var i = 0; i < R.length; i++) {
+      if (!R[i].ok) { galat = R[i].msg; break; } var L = R[i].data.customers || []; baca += L.length;
+      L.forEach(function (c) { var id = String(c.id), n = N[id]; if (!n || n[2] !== 'M' || c.is_deleted) return; var h = hp_(c.phone); if (h) H[id] = h; }); hal++;
+      if (!L.length || R[i].data.completed) { habis = true; break; }
+    }
+  }
+  var isi = JSON.stringify(H); locked_(function () { if (isi !== asal) blob_('hp', isi); if (habis) { p.setProperty('HP_HARI', td); p.deleteProperty('HP_NEXT'); } else p.setProperty('HP_NEXT', String(hal)); p.setProperty('HP_STATUS', JSON.stringify({ at: Date.now(), n: Object.keys(H).length, baca: baca, hal: hal, selesai: habis, galat: galat })); });
+  return Object.keys(H).length + ' nomor';
+}
+function crmHp_(u) { need_(u, WRITE.crm); var B = blobs_(), a = JSON.parse(B.hpx || '{}'), b = JSON.parse(B.hp || '{}'); for (var k in b) a[k] = b[k]; return { hp: a, info: JSON.parse(props_().getProperty('HP_STATUS') || 'null') }; }
 function crm_(u) { need_(u, READ.customers2026); var B = blobs_(), o = { rev: props_().getProperty('rev_crmx') || '1', nama: B.nama || '{}', fu: B.fu || 'null', bulan: [] }; Object.keys(B).sort().forEach(function (k) { if (k.slice(0, 2) === 'm:') o.bulan.push(B[k]); }); return o; }
 
 /* ---------- login ---------- */
@@ -426,6 +447,7 @@ function handle_(q) {
   if (q.a === 'data') return data_(q, u);
   if (q.a === 'base') return base_(u);
   if (q.a === 'crm') return crm_(u);
+  if (q.a === 'crmHp') return crmHp_(u);
   if (q.a === 'crmSegar') { need_(u, ['admin', 'manager', 'crm']); return crmOtomatis_(false); }
   if (q.a === 'tarik') return tarik_(q, u);
   if (q.a === 'kategori') return kategori_(q);
