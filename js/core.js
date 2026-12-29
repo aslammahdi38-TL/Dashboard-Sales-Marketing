@@ -31,7 +31,7 @@ const DEF={year:2027,rev:{TK:0,MYNO:0,GRAFIKA:0,MAMU:0},gp:0,opex:0,portion:0,ou
 let CFG=structuredClone(DEF);
 const S={view:'overview',preset:'ytd',from:0,to:0,brand:'kpi',store:'all',grain:'auto',role:'admin',tab:{}};
 let F=[],NT=[],REF=null,BASE=null,ASOF=0,SYNC={};      // F: [d,s,b,net,cogs,disc,refund,qty]
-const LIVE={expenses:[],campaigns:[],leads:[],crm:[],customers:[],actions:[],mom:[],pica:[],moka_days:[],sync_logs:[],audit:[]}; let REG=null,CUS=null,DBOK=null;
+const LIVE={expenses:[],campaigns:[],leads:[],crm:[],customers:[],actions:[],mom:[],rca:[],moka_days:[],sync_logs:[],audit:[]}; let REG=null,CUS=null,DBOK=null;
 const sIx=id=>REF.stores.findIndex(s=>s.id===id), sName=i=>REF.stores[i]?.n||'?';
 /* Gabungkan snapshot + hari yang disinkron manual. Satu hari = satu dokumen, jadi transaksi tidak mungkin dobel. */
 /* toko baru: outlet MOKA ditambahkan di akhir daftar, targetnya dipindah dari baris toko baru di file Target 2027 */
