@@ -69,6 +69,23 @@ Nomor WhatsApp member diambil dari daftar pelanggan MOKA (satu putaran sehari, d
 | Pindah toko | Belanja terbesar di periode ini bukan di toko asal |
 | Unrepeat, Sleeping, Churn | 31–60, 61–90, 91+ hari tanpa belanja. Batasnya diubah di *Settings › RFM* |
 
+## Data Customer Acquisition
+
+Menu Customer Acquisition membaca spreadsheet Customer Baru tim Sales (hanya dibaca), alamatnya diisi di menu yang sama: *Dashboard S&M › 3. Sumber data CRM*. Tab yang dikenali dari namanya:
+
+- `B2B 2026`, `B2B 2027`, dan seterusnya: jawaban form member. Dibaca tiap 30 menit.
+- `Data 2025`: rekap B2B tim yang sudah diperiksa. Bila ada, dipakai lebih dulu untuk bulan-bulan di dalamnya.
+- `B2C 2026`, `B2C 2027`, dan seterusnya: customer retail baru. Dibaca ulang saat jumlah barisnya berubah, dan minimal sekali sehari.
+
+Judul kolom dan nama tab jangan diubah. Email, telepon, tanggal lahir, alamat, Instagram, dan foto tidak disimpan. Nama customer tidak dikirim ke peran Marketing.
+
+| Istilah | Arti |
+|---|---|
+| Customer baru | Terdaftar pada bulan itu dan sudah bertransaksi |
+| B2B baru sama sekali | Menjawab "Saya pelanggan baru" di form. Sisanya dulu pernah belanja sebagai retail |
+| Revenue customer baru | Belanja di bulan pertama |
+| Biaya per customer baru | Biaya WA Blast, Meta Ads, dan KOL ÷ customer baru |
+
 ## Memperbarui
 
 | Yang berubah | Caranya |
@@ -88,6 +105,7 @@ Nomor WhatsApp member diambil dari daftar pelanggan MOKA (satu putaran sehari, d
 | `js/views1.js`, `js/views2.js` | Halaman |
 | `js/crm2.js` | CRM: ringkasan, perbandingan tahun, catatan FU |
 | `js/crm3.js` | CRM: pelanggan kembali, mengecil dan berhenti, antar toko, WhatsApp |
+| `js/akq.js` | Customer Acquisition |
 | `js/ui.js`, `css/app.css` | Grafik, tabel, formulir, tampilan |
 | `js/app.js` | Menu, formulir, impor, ekspor |
 | `js/platform.js` | Login dan sambungan ke server |
