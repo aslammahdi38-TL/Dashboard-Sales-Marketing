@@ -48,7 +48,7 @@ Hak akses diperiksa di server untuk setiap baca dan simpan.
 
 ## Data CRM
 
-Menu CRM (Ringkasan, perbandingan tahun, Catatan FU) memakai dua spreadsheet lain yang hanya dibaca:
+Menu CRM hanya berisi **customer existing**: customer yang tanggal daftarnya di MOKA sebelum bulan yang dilihat. Customer yang baru terdaftar ada di menu Customer Acquisition. Sumbernya dua spreadsheet lain yang hanya dibaca:
 
 - **Data pelanggan MOKA**: tab `Pelanggan`, `Pelanggan_Bulanan`, dan `Pelanggan_Berjalan`. Diperiksa tiap 30 menit; hanya bulan yang berubah yang dibaca ulang.
 - **Follow-up tim CRM**: tab yang namanya diawali `DONE FU`, `SLEEPING CUSTOMER`, atau `LIST FU` (yang tidak disembunyikan). 
@@ -62,12 +62,24 @@ Nomor WhatsApp member diambil dari daftar pelanggan MOKA (satu putaran sehari, d
 | Aktif | Belanja minimal satu kali di bulan itu |
 | Repeat purchase rate | Customer dengan 2 nota atau lebih ÷ customer aktif bulan itu |
 | Repeat order | Nota kedua dan seterusnya di bulan itu |
-| Pelanggan kembali | B2B yang belanja lagi setelah 3 bulan penuh tanpa belanja, atau pilihan jeda 61+ hari |
+| Pelanggan kembali | B2B yang belanja lagi setelah 3 bulan penuh tanpa belanja, atau pilihan jeda sejumlah hari Sleeping |
 | Mengecil | Rata-rata 3 bulan tutup terakhir di bawah 50% rata-rata 6 bulan sebelumnya (minimal Rp1 jt per bulan) |
 | Berhenti | Syarat minimal yang sama, 60 hari atau lebih tanpa belanja |
 | Toko asal | Toko dengan belanja terbesar dalam 6 bulan sebelum periode |
 | Pindah toko | Belanja terbesar di periode ini bukan di toko asal |
-| Unrepeat, Sleeping, Churn | 31–60, 61–90, 91+ hari tanpa belanja. Batasnya diubah di *Settings › RFM* |
+| TOP Customer | 100 customer aktif dengan total belanja 12 bulan terbesar |
+| Loyal Customer | Belanja 3 bulan berturut-turut, dan bukan TOP |
+| Sleeping Customer | 90–179 hari tanpa transaksi |
+| Churn Customer | 180 hari atau lebih tanpa transaksi |
+| Unrepeat | 31–89 hari tanpa belanja, peringatan awal di Catatan FU |
+| Naik, Turun | Berubah 10% atau lebih dari bulan sebelumnya. Bulan berjalan dihitung per hari |
+| ID customer | `Cust-0001` dan seterusnya, dari yang paling lama terdaftar lalu yang transaksinya paling banyak. Disimpan di sheet `Data CRM` baris `kode`; nomor yang sudah diberikan tidak berubah |
+
+Semua batas di atas diubah di *Settings › Segmen customer*.
+
+## Action plan, MoM, dan PICA
+
+Isinya ada di sheet `Action Plan`, `MoM`, dan `PICA` pada spreadsheet database, bukan di repo ini. Dibaca Super Admin, Direksi, dan Manager; diubah Super Admin dan Manager. MoM bisa diperbarui dengan memilih file Scorecard KPI (sheet `MoM`) lewat tombol *Perbarui dari Excel*: baris dicocokkan dengan nomornya, dan tidak ada yang dihapus.
 
 ## Data Customer Acquisition
 
@@ -105,6 +117,8 @@ Judul kolom dan nama tab jangan diubah. Email, telepon, tanggal lahir, alamat, I
 | `js/views1.js`, `js/views2.js` | Halaman |
 | `js/crm2.js` | CRM: ringkasan, perbandingan tahun, catatan FU |
 | `js/crm3.js` | CRM: pelanggan kembali, mengecil dan berhenti, antar toko, WhatsApp |
+| `js/crm4.js` | CRM: database customer, segmen, retensi |
+| `js/mpa.js` | Action plan, MoM, dan PICA |
 | `js/akq.js` | Customer Acquisition |
 | `js/ui.js`, `css/app.css` | Grafik, tabel, formulir, tampilan |
 | `js/app.js` | Menu, formulir, impor, ekspor |
