@@ -77,9 +77,20 @@ Nomor WhatsApp member diambil dari daftar pelanggan MOKA (satu putaran sehari, d
 
 Semua batas di atas diubah di *Settings › Segmen customer*.
 
-## Action plan, MoM, dan PICA
+## Action plan, MoM, dan RCA
 
-Isinya ada di sheet `Action Plan`, `MoM`, dan `PICA` pada spreadsheet database, bukan di repo ini. Dibaca Super Admin, Direksi, dan Manager; diubah Super Admin dan Manager. MoM bisa diperbarui dengan memilih file Scorecard KPI (sheet `MoM`) lewat tombol *Perbarui dari Excel*: baris dicocokkan dengan nomornya, dan tidak ada yang dihapus.
+Isinya ada di sheet `Action Plan`, `MoM`, dan `RCA` pada spreadsheet database, bukan di repo ini. Dibaca Super Admin, Direksi, dan Manager; diubah Super Admin dan Manager.
+
+**MoM** memuat arahan meeting sekaligus isi PICA: masalah, analisa Why, akar masalah, tindakan, PIC, tenggat, dan status. Baris bernomor 1 sampai 1000 berasal dari file Scorecard KPI (sheet `MoM`) lewat tombol *Perbarui dari Excel*: dicocokkan dengan nomornya, dan tidak ada yang dihapus. Baris bernomor `D-` berasal dari luar sheet itu: deck PDCA, input dashboard, atau RCA. Impor Excel tidak menyentuhnya.
+
+**RCA** (Root Cause Analysis) berjalan dalam empat langkah:
+
+1. *Masalah*: dari KPI yang meleset, dari MoM, atau ditulis sendiri. Target, aktual, dan rinciannya dihitung dari data MOKA untuk Revenue, Gross Profit, Marketing OPEX, Porsi MYNO + Grafika, dan Retensi customer.
+2. *Penyebab*: fishbone 4M+1E dan 5 Why.
+3. *Akar masalah*: bukti, hasil pengecekan, dan prioritas (dampak × kemudahan).
+4. *Action plan*: draf koreksi dan pencegahan dipilih dari kata kunci akar masalah, lalu disunting tim. PIC, tenggat, dan ukuran hasil wajib diisi.
+
+Saat diterbitkan, tindakannya masuk ke Action Plan dan ringkasannya ke MoM. Status baris MoM yang berasal dari RCA mengikuti action plan-nya.
 
 ## Data Customer Acquisition
 
@@ -118,7 +129,8 @@ Judul kolom dan nama tab jangan diubah. Email, telepon, tanggal lahir, alamat, I
 | `js/crm2.js` | CRM: ringkasan, perbandingan tahun, catatan FU |
 | `js/crm3.js` | CRM: pelanggan kembali, mengecil dan berhenti, antar toko, WhatsApp |
 | `js/crm4.js` | CRM: database customer, segmen, retensi |
-| `js/mpa.js` | Action plan, MoM, dan PICA |
+| `js/mpa.js` | Action plan dan MoM |
+| `js/rca.js` | Root Cause Analysis |
 | `js/akq.js` | Customer Acquisition |
 | `js/ui.js`, `css/app.css` | Grafik, tabel, formulir, tampilan |
 | `js/app.js` | Menu, formulir, impor, ekspor |
