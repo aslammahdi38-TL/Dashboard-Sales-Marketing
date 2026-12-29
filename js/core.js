@@ -31,7 +31,7 @@ const DEF={year:2027,rev:{TK:0,MYNO:0,GRAFIKA:0,MAMU:0},gp:0,opex:0,portion:0,ou
 let CFG=structuredClone(DEF);
 const S={view:'overview',preset:'ytd',from:0,to:0,brand:'kpi',store:'all',grain:'auto',role:'admin',tab:{}};
 let F=[],NT=[],REF=null,BASE=null,ASOF=0,SYNC={};      // F: [d,s,b,net,cogs,disc,refund,qty]
-const LIVE={expenses:[],campaigns:[],leads:[],crm:[],customers:[],actions:[],mom:[],rca:[],moka_days:[],sync_logs:[],audit:[]}; let REG=null,CUS=null,DBOK=null;
+const LIVE={expenses:[],alokasi:[],campaigns:[],leads:[],crm:[],customers:[],actions:[],mom:[],rca:[],moka_days:[],sync_logs:[],audit:[]}; let REG=null,CUS=null,DBOK=null;
 const sIx=id=>REF.stores.findIndex(s=>s.id===id), sName=i=>REF.stores[i]?.n||'?';
 /* Gabungkan snapshot + hari yang disinkron manual. Satu hari = satu dokumen, jadi transaksi tidak mungkin dobel. */
 /* toko baru: outlet MOKA ditambahkan di akhir daftar, targetnya dipindah dari baris toko baru di file Target 2027 */
@@ -91,7 +91,7 @@ const leadsIn=r=>{const e=ext(r);return LIVE.leads.filter(l=>un(l.date)>=e.from&
 /* ---- OPEX: hanya angka realisasi yang benar-benar tercatat ---- */
 function expDate(x){const d=un(x.date);const y=x.y||2026;return d&&(d/1e4|0)===y?d:y*1e4+(x.m||1)*100+1}
 function expenses(r){r=ext(r);const a=[];if(REG)for(const x of REG.rows){const d=expDate(x);if(d>=r.from&&d<=r.to)a.push({...x,d,src:'reg'})}
- for(const x of LIVE.expenses){const d=un(x.date);if(d>=r.from&&d<=r.to)a.push({id:x.id,date:x.date,d,name:x.campaign||x.desc,desc:x.desc,cat:x.category,brand:x.brand,prop:+x.amount||0,act:['Disetujui','Dibayar'].includes(x.status)?+x.amount||0:null,pic:x.pic,vendor:x.vendor,doc:x.doc,status:x.status,cancel:x.status==='Ditolak',src:'app'})}
+ for(const x of LIVE.expenses){const d=un(x.date);if(d>=r.from&&d<=r.to)a.push({id:x.id,date:x.date,d,name:x.campaign||x.desc,desc:x.desc,cat:x.category,brand:x.brand,store:x.store,prop:+x.amount||0,act:['Disetujui','Dibayar'].includes(x.status)?+x.amount||0:null,pic:x.pic,vendor:x.vendor,doc:x.doc,status:x.status,cancel:x.status==='Ditolak',src:'app'})}
  return a.sort((p,q)=>q.d-p.d)}
 function opex(r){const all=expenses(r).filter(x=>!x.cancel),rec=all.filter(x=>num(x.act));if(!all.length)return{ok:false,n:0,rec:0,act:null,comp:null};
  return{ok:rec.length/all.length*100>=CFG.minComplete,n:all.length,rec:rec.length,act:sum(rec.map(x=>x.act)),prop:sum(all.map(x=>x.prop)),comp:rec.length/all.length*100}}
