@@ -92,6 +92,14 @@ Isinya ada di sheet `Action Plan`, `MoM`, dan `RCA` pada spreadsheet database, b
 
 Saat diterbitkan, tindakannya masuk ke Action Plan dan ringkasannya ke MoM. Status baris MoM yang berasal dari RCA mengikuti action plan-nya.
 
+## Marketing OPEX per brand dan store
+
+Setiap biaya mencatat brand dan store. Pilihannya: **ALL** untuk kegiatan yang berlaku untuk semua, satu, atau beberapa sekaligus. Di spreadsheet isinya teks biasa, misalnya `ALL` atau `TK Palu, TK Bone`.
+
+- Biaya yang dicatat di dashboard masuk ke sheet `Biaya Marketing`.
+- Pengajuan dari sheet proposal S&M tidak mencatat store. Isinya diatur dari menu Marketing OPEX, satu per satu atau banyak sekaligus, dan disimpan di sheet `Alokasi Biaya`. Nilai pengajuannya tidak berubah.
+- Biaya untuk beberapa brand atau store dibagi rata. ALL dan yang belum diisi dihitung di barisnya sendiri, jadi jumlah semua baris sama dengan totalnya.
+
 ## Data Customer Acquisition
 
 Menu Customer Acquisition membaca spreadsheet Customer Baru tim Sales (hanya dibaca), alamatnya diisi di menu yang sama: *Dashboard S&M › 3. Sumber data CRM*. Tab yang dikenali dari namanya:
@@ -131,6 +139,7 @@ Judul kolom dan nama tab jangan diubah. Email, telepon, tanggal lahir, alamat, I
 | `js/crm4.js` | CRM: database customer, segmen, retensi |
 | `js/mpa.js` | Action plan dan MoM |
 | `js/rca.js` | Root Cause Analysis |
+| `js/opx.js` | Marketing OPEX per brand dan store |
 | `js/akq.js` | Customer Acquisition |
 | `js/ui.js`, `css/app.css` | Grafik, tabel, formulir, tampilan |
 | `js/app.js` | Menu, formulir, impor, ekspor |
