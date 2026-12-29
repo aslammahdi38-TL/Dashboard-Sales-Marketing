@@ -15,7 +15,8 @@ var COL = {
   customers: { sheet: 'Pelanggan', cols: [['id', 'ID', 's'], ['cid', 'ID Pelanggan', 's'], ['name', 'Nama', 's'], ['phone', 'Telepon', 's'], ['email', 'Email', 's'], ['gender', 'Gender', 's'], ['dob', 'Tanggal Lahir', 's'], ['location', 'Lokasi', 's'], ['store', 'Toko', 's'], ['first', 'Pembelian Pertama', 's'], ['last', 'Pembelian Terakhir', 's'], ['trx', 'Total Transaksi', 'n'], ['spend', 'Total Belanja', 'n'], ['brand', 'Brand Favorit', 's'], ['status', 'Status', 's'], ['source', 'Sumber', 's'], ['pic', 'PIC CRM', 's']].concat(AK) },
   crm: { sheet: 'Aktivitas CRM', cols: [['id', 'ID', 's'], ['date', 'Tanggal', 's'], ['customer', 'Pelanggan', 's'], ['type', 'Jenis Aktivitas', 's'], ['pic', 'PIC', 's'], ['desc', 'Keterangan', 's'], ['follow', 'Tanggal Follow Up', 's'], ['status', 'Status', 's'], ['outcome', 'Hasil', 's']].concat(AK, [['cid', 'ID Pelanggan MOKA', 's'], ['cat', 'Kategori Pelanggan', 's'], ['ket', 'Keterangan FU', 's']]) },
   campaigns: { sheet: 'Campaign', cols: [['id', 'ID', 's'], ['name', 'Nama Campaign', 's'], ['objective', 'Tujuan', 's'], ['brand', 'Brand', 's'], ['start', 'Mulai', 's'], ['end', 'Selesai', 's'], ['channel', 'Channel', 's'], ['status', 'Status', 's'], ['budget', 'Budget', 'n'], ['spend', 'Realisasi Biaya', 'n'], ['ads', 'Belanja Iklan', 'n'], ['target', 'Target Revenue', 'n'], ['reach', 'Reach', 'n'], ['engagement', 'Engagement', 'n'], ['leads', 'Leads', 'n'], ['newc', 'Pelanggan Baru', 'n'], ['revenue', 'Revenue Teratribusi', 'n'], ['pic', 'PIC', 's']].concat(AK) },
-  expenses: { sheet: 'Biaya Marketing', cols: [['id', 'ID', 's'], ['date', 'Tanggal', 's'], ['campaign', 'Campaign', 's'], ['category', 'Kategori', 's'], ['brand', 'Brand', 's'], ['desc', 'Keterangan', 's'], ['amount', 'Nilai', 'n'], ['vendor', 'Vendor', 's'], ['pic', 'PIC', 's'], ['doc', 'Dokumen', 's'], ['status', 'Status', 's']].concat(AK) },
+  expenses: { sheet: 'Biaya Marketing', cols: [['id', 'ID', 's'], ['date', 'Tanggal', 's'], ['campaign', 'Campaign', 's'], ['category', 'Kategori', 's'], ['brand', 'Brand', 's'], ['desc', 'Keterangan', 's'], ['amount', 'Nilai', 'n'], ['vendor', 'Vendor', 's'], ['pic', 'PIC', 's'], ['doc', 'Dokumen', 's'], ['status', 'Status', 's']].concat(AK, [['store', 'Store', 's']]) },
+  alokasi: { sheet: 'Alokasi Biaya', cols: [['id', 'ID', 's'], ['no', 'No Pengajuan', 'n'], ['name', 'Nama Pengajuan', 's'], ['brand', 'Brand', 's'], ['store', 'Store', 's']].concat(AK) },
   actions: { sheet: 'Action Plan', cols: [['id', 'ID', 's'], ['kpi', 'KPI', 's'], ['pic', 'PIC', 's'], ['problem', 'Masalah', 's'], ['root', 'Akar Masalah', 's'], ['action', 'Tindakan', 's'], ['start', 'Mulai', 's'], ['due', 'Tenggat', 's'], ['expected', 'Hasil yang Diharapkan', 's'], ['progress', 'Progress', 'n'], ['status', 'Status', 's'], ['evidence', 'Bukti', 's']].concat(AK, [['note', 'Catatan Progress', 's'], ['src', 'Sumber', 's'], ['jenis', 'Jenis Tindakan', 's'], ['rca', 'ID RCA', 's']]) },
   mom: { sheet: 'MoM', cols: [['id', 'ID', 's'], ['no', 'No', 'n'], ['date', 'Tanggal Meeting', 's'], ['meet', 'Jenis Meeting', 's'], ['part', 'Bagian', 's'], ['kpi', 'KPI atau Topik', 's'], ['issue', 'Issue atau Pembahasan', 's'], ['arah', 'Arahan atau Keputusan', 's'], ['action', 'Action Plan', 's'], ['pic', 'PIC', 's'], ['due', 'Tenggat', 's'], ['status', 'Status', 's'], ['done', 'Tanggal Selesai', 's'], ['note', 'Keterangan', 's'], ['src', 'Sumber', 's']].concat(AK, [['per', 'Periode', 's'], ['hasil', 'Hasil KPI', 's'], ['why', 'Analisa Why', 's'], ['m4', 'Kategori 4M+1E', 's'], ['root', 'Akar Masalah', 's'], ['duet', 'Tenggat Tertulis', 's'], ['rca', 'ID RCA', 's']]) },
   rca: { sheet: 'RCA', cols: [['id', 'ID', 's'], ['no', 'No', 'n'], ['date', 'Tanggal', 's'], ['kpi', 'KPI', 's'], ['toko', 'Toko', 's'], ['from', 'Dari', 'n'], ['to', 'Sampai', 'n'], ['pr', 'Pilihan Periode', 's'], ['problem', 'Masalah', 's'], ['target', 'Target', 's'], ['aktual', 'Aktual', 's'], ['sumber', 'Asal Masalah', 's'], ['ref', 'ID MoM Asal', 's'], ['fakta', 'Fakta Data (JSON)', 'j'], ['sebab', 'Penyebab dan Tindakan (JSON)', 'j'], ['pic', 'Penyusun', 's'], ['status', 'Status', 's'], ['selesai', 'Tanggal Terbit', 's']].concat(AK) },
@@ -32,8 +33,8 @@ var KEYS = ['facts', 'ref', 'customers2026', 'register2026'];
 
 /* ---------- peran: diperiksa di server untuk setiap baca dan tulis ---------- */
 var ROLES = ['admin', 'bod', 'manager', 'sales', 'marketing', 'crm'];
-var READ = { leads: ['admin', 'bod', 'manager', 'sales', 'marketing', 'crm'], crmx: ['admin', 'bod', 'manager', 'sales', 'crm'], akq: ROLES, customers: ['admin', 'bod', 'manager', 'sales', 'crm'], crm: ['admin', 'bod', 'manager', 'sales', 'crm'], campaigns: ROLES, expenses: ['admin', 'bod', 'manager', 'marketing'], actions: ['admin', 'bod', 'manager'], mom: ['admin', 'bod', 'manager'], rca: ['admin', 'bod', 'manager'], sync_logs: ['admin', 'manager'], audit: ['admin', 'manager'], customers2026: ['admin', 'bod', 'manager', 'sales', 'crm'], register2026: ['admin', 'bod', 'manager', 'marketing'] };
-var WRITE = { leads: ['admin', 'manager', 'sales', 'crm'], customers: ['admin', 'manager', 'sales', 'crm'], crm: ['admin', 'manager', 'sales', 'crm'], campaigns: ['admin', 'manager', 'marketing'], expenses: ['admin', 'manager', 'marketing'], actions: ['admin', 'manager'], mom: ['admin', 'manager'], rca: ['admin', 'manager'], sync_logs: ['admin', 'manager'], config: ['admin'] };
+var READ = { leads: ['admin', 'bod', 'manager', 'sales', 'marketing', 'crm'], crmx: ['admin', 'bod', 'manager', 'sales', 'crm'], akq: ROLES, customers: ['admin', 'bod', 'manager', 'sales', 'crm'], crm: ['admin', 'bod', 'manager', 'sales', 'crm'], campaigns: ROLES, expenses: ['admin', 'bod', 'manager', 'marketing'], alokasi: ['admin', 'bod', 'manager', 'marketing'], actions: ['admin', 'bod', 'manager'], mom: ['admin', 'bod', 'manager'], rca: ['admin', 'bod', 'manager'], sync_logs: ['admin', 'manager'], audit: ['admin', 'manager'], customers2026: ['admin', 'bod', 'manager', 'sales', 'crm'], register2026: ['admin', 'bod', 'manager', 'marketing'] };
+var WRITE = { leads: ['admin', 'manager', 'sales', 'crm'], customers: ['admin', 'manager', 'sales', 'crm'], crm: ['admin', 'manager', 'sales', 'crm'], campaigns: ['admin', 'manager', 'marketing'], expenses: ['admin', 'manager', 'marketing'], alokasi: ['admin', 'manager', 'marketing'], actions: ['admin', 'manager'], mom: ['admin', 'manager'], rca: ['admin', 'manager'], sync_logs: ['admin', 'manager'], config: ['admin'] };
 var APPROVER = ['admin', 'manager'];
 function need_(u, l) { if (!l || l.indexOf(u.role) < 0) fail_('Peran Anda tidak mengizinkan tindakan ini.'); }
 
@@ -61,7 +62,7 @@ function sheet_(def) {
   }
   return sh;
 }
-var SUSULAN = { 'Aktivitas CRM': ['cid', 'cat', 'ket'], 'Action Plan': ['note', 'src', 'jenis', 'rca'], 'MoM': ['per', 'hasil', 'why', 'm4', 'root', 'duet', 'rca'] };
+var SUSULAN = { 'Biaya Marketing': ['store'], 'Aktivitas CRM': ['cid', 'cat', 'ket'], 'Action Plan': ['note', 'src', 'jenis', 'rca'], 'MoM': ['per', 'hasil', 'why', 'm4', 'root', 'duet', 'rca'] };
 /* posisi kolom dibaca dari judulnya, jadi urutan kolom boleh diubah di spreadsheet */
 function head_(sh, def) {
   var w = Math.max(1, sh.getLastColumn()), h = sh.getRange(1, 1, 1, w).getValues()[0].map(function (x) { return String(x).trim().toLowerCase(); });
@@ -437,7 +438,7 @@ function userPut_(q, u) {
 
 /* ---------- audit trail: ditulis server, tidak bisa dilewati dari browser ---------- */
 function log_(u, act, coll, sum) { append_(COL.audit, [{ id: newId_(), by: u.id, at: Date.now(), act: act, coll: coll, sum: String(sum || '').slice(0, 400) }]); bump_('audit'); }
-function ringkas_(coll, o) { return { leads: o.name, customers: o.name, crm: o.customer + ', ' + o.type, campaigns: o.name, expenses: o.campaign + ', Rp' + o.amount + ', ' + o.status, actions: o.kpi + ': ' + o.action, mom: 'MoM ' + (o.no > 1000 ? 'D-' + (o.no - 1000) : o.no) + ': ' + (o.action || o.issue), rca: 'RCA ' + o.no + ': ' + o.problem }[coll] || ''; }
+function ringkas_(coll, o) { return { leads: o.name, customers: o.name, crm: o.customer + ', ' + o.type, campaigns: o.name, expenses: o.campaign + ', Rp' + o.amount + ', ' + o.status, actions: o.kpi + ': ' + o.action, mom: 'MoM ' + (o.no > 1000 ? 'D-' + (o.no - 1000) : o.no) + ': ' + (o.action || o.issue), rca: 'RCA ' + o.no + ': ' + o.problem, alokasi: 'No ' + o.no + ': brand ' + (o.brand || '-') + ', store ' + (o.store || '-') }[coll] || ''; }
 function beda_(def, a, b) { return def.cols.map(function (c) { var k = c[0]; if (c[2] === 'j') return JSON.stringify(a[k]) === JSON.stringify(b[k]) ? null : c[1].replace(' (JSON)', '') + ' diubah'; return k === 'at' || k === 'by' || String(a[k]) === String(b[k]) ? null : c[1] + ': ' + String(a[k]).slice(0, 40) + ' → ' + String(b[k]).slice(0, 40); }).filter(Boolean).join('; '); }
 
 /* ---------- baca & tulis ---------- */
@@ -498,6 +499,22 @@ function put_(q, u) {
   }
   if (old) writeAt_(def, old._r, o); else append_(def, [o]); bump_(coll); if (coll !== 'sync_logs') log_(u, old ? 'Ubah' : 'Tambah', coll, ringkas_(coll, o) + (old ? ' | ' + beda_(def, old, o) : '')); return { doc: o };
 }
+/* brand dan store untuk banyak pengajuan sekaligus. Hanya untuk Alokasi Biaya, nilai biaya tidak bisa diubah dari sini */
+function banyak_(q, u) {
+  if (q.coll !== 'alokasi') fail_('Jenis data tidak dikenal.'); need_(u, WRITE.alokasi); var def = COL.alokasi, R = q.rows || [], X = q.hapus || [];
+  if (!Array.isArray(R) || !Array.isArray(X) || R.length + X.length < 1 || R.length + X.length > 500) fail_('Jumlah baris tidak valid.');
+  var ok = function (i) { return /^reg-\d{1,6}$/.test(String(i)); }; if (!X.every(ok) || !R.every(function (o) { return o && ok(o.id) && (o.brand || o.store); })) fail_('Data tidak lengkap.');
+  var L = read_(def), M = {}; L.forEach(function (o) { M[o.id] = strip_(o); }); X.forEach(function (i) { delete M[i]; });
+  R.forEach(function (o) { M[o.id] = { id: o.id, no: Number(String(o.id).slice(4)), name: String(o.name || '').slice(0, 300), brand: String(o.brand || '').slice(0, 1000), store: String(o.store || '').slice(0, 1000), by: u.id, at: Date.now() }; });
+  var N = Object.keys(M).map(function (k) { return M[k]; }).sort(function (a, b) { return a.no - b.no; }), sh = sheet_(def), h = head_(sh, def), last = sh.getLastRow(), kurang = N.length + 1 - sh.getMaxRows();
+  if (kurang > 0) sh.insertRowsAfter(sh.getMaxRows(), kurang);
+  if (N.length) sh.getRange(2, 1, N.length, h.w).setValues(N.map(function (o) { return line_(def, h, o); }));
+  if (last - 1 > N.length) sh.getRange(N.length + 2, 1, last - 1 - N.length, h.w).clearContent();   // sisa baris lama dikosongkan setelah yang baru tertulis
+  bump_('alokasi');
+  var a = R[0], sama = function (k) { return R.every(function (o) { return o[k] === a[k]; }) ? a[k] || '-' : 'beragam'; }, no = function (Y) { return Y.map(function (i) { return i.slice(4); }).join(', '); };
+  if (R.length) log_(u, 'Ubah', 'alokasi', R.length + ' pengajuan: brand ' + sama('brand') + ', store ' + sama('store') + ' | No ' + no(R.map(function (o) { return o.id; })));
+  if (X.length) log_(u, 'Hapus', 'alokasi', X.length + ' pengajuan dikembalikan ke isi sheet | No ' + no(X)); return { docs: N };
+}
 function del_(q, u) {
   var def = COL[q.coll]; if (!def || q.coll === 'audit' || q.coll === 'sync_logs') fail_('Jenis data tidak dikenal.'); need_(u, WRITE[q.coll]); var o = read_(def).filter(function (x) { return x.id === q.id; })[0]; if (!o) return { ok: 1 };
   if (q.coll === 'expenses' && APPROVER.indexOf(u.role) < 0 && o.status !== 'Diajukan') fail_('Biaya yang sudah diproses tidak bisa dihapus.');
@@ -534,6 +551,7 @@ function handle_(q) {
   if (q.a === 'tarik') return tarik_(q, u);
   if (q.a === 'kategori') return kategori_(q);
   if (q.a === 'put') return locked_(function () { return put_(q, u); });
+  if (q.a === 'banyak') return locked_(function () { return banyak_(q, u); });
   if (q.a === 'del') return locked_(function () { return del_(q, u); });
   if (q.a === 'seed') return locked_(function () { return seed_(q, u); });
   if (q.a === 'user') return locked_(function () { return userPut_(q, u); });
