@@ -138,7 +138,7 @@ function customers(){const out=[];const st=id=>REF.stores.find(s=>s.id===id)?.n|
  for(const c of LIVE.customers){const last=un(c.last)||null;out.push({doc:c.id,id:c.cid||c.id.slice(0,8),n:c.name,phone:c.phone,email:c.email,loc:c.location,gender:c.gender,dob:c.dob,store:c.store,first:c.first,last,rd:last?Math.max(0,days(last,today())-1):null,f:c.trx!==''&&c.trx!=null?+c.trx:null,m:c.spend!==''&&c.spend!=null?+c.spend:null,net12:c.spend!==''&&c.spend!=null?+c.spend:null,aov:+c.trx>0&&c.spend?+c.spend/+c.trx:null,brand:c.brand,st:c.status,source:c.source,pic:c.pic,src:'app'})}
  for(const c of out)c.rfm=rfm(c);return out}
 /* ---- akuisisi ---- */
-function cac(ms){let cost=0,n=0,ok=[];for(const m of ms){const i=+m.slice(5)-1;if(!m.startsWith('2026'))continue;const M=REF.met,a=M.waCost[i],b=M.igAds[i],c=M.igKol[i];if(num(a)&&num(b)&&num(c)){cost+=a+b+c;n+=cReg(m).b;ok.push(m)}}return ok.length&&n?{cost,n,cac:cost/n,ok}:null}
+function cac(ms){let cost=0,n=0,ok=[];for(const m of ms){const i=+m.slice(5)-1;if(!m.startsWith('2026'))continue;const M=REF.met,a=M.waCost[i],b=M.igAds[i],c=M.igKol[i];if(num(a)&&num(b)&&num(c)){cost+=a+b+c;n+=aqBln(m)??cReg(m).b;ok.push(m)}}return ok.length&&n?{cost,n,cac:cost/n,ok}:null}
 const monthsIn=r=>{const a=[];eachMonth(r,(m,f,y)=>a.push(`${y}-${String(m+1).padStart(2,'0')}`));return a};
 /* ---- action plan ---- */
 const apSt=a=>a.status!=='Completed'&&un(a.due)&&un(a.due)<today()?'Overdue':a.status||'Open';

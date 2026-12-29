@@ -11,7 +11,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('sm-'+k);local
 /* ---- render ---- */
 /* tiap halaman hanya menampilkan filter yang benar-benar memengaruhi isinya: p=periode, b=brand, s=toko */
 const FL={overview:'pbs',sales:'pbs',brand:'ps',gp:'pbs',akuisisi:'ps',campaign:'p',opex:'p',action:'p',laporan:'pbs',crm:'',tim:'',pengaturan:''};
-const fl=()=>S.view==='sales'&&tabOf('sl','kin')==='t27'?'':S.view==='crm'&&tabOf('crm','sum')==='db'?'s':S.view==='akuisisi'&&tabOf('ca','dash')!=='dash'?(tabOf('ca')==='lead'?'':'p'):FL[S.view];
+const fl=()=>S.view==='sales'&&tabOf('sl','kin')==='t27'?'':S.view==='crm'&&tabOf('crm','sum')==='db'?'s':S.view==='akuisisi'?(['funnel','eff'].includes(tabOf('ca','dash'))?'p':''):FL[S.view];
 function filters(){const cust=S.preset==='custom',F0=$('#filters'),f=fl(),P=f.includes('p'),B=f.includes('b'),T=f.includes('s');F0.hidden=!f;if(!f)return;
  F0.innerHTML=(P?`<div class="seg" role="group" aria-label="Periode">${[['today','Hari ini'],['week','Minggu ini'],['month','Bulan ini'],['quarter','Kuartal ini'],['ytd','YTD'],['custom','Pilih tanggal']].map(p=>`<button data-preset="${p[0]}" aria-pressed="${S.preset===p[0]}">${p[1]}</button>`).join('')}</div>${cust?`<input type="date" id="d1" aria-label="Dari tanggal" value="${iso(range().from)}" min="2024-01-02" max="${iso(ASOF)}"><input type="date" id="d2" aria-label="Sampai tanggal" value="${iso(range().to)}" min="2024-01-02" max="${iso(ASOF)}">`:''}`:'')
  +(B?`<select class="sel" id="fb" aria-label="Brand">${[['kpi','3 brand KPI'],['TK','Tigalapan'],['MYNO','MYNO'],['GRAFIKA','Grafika'],['MAMU','MAMU'],['all','Semua brand']].map(o=>`<option value="${o[0]}" ${S.brand===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`:'')
@@ -78,7 +78,7 @@ const LIB={x:[['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
 const load=k=>got[k]??=LIB[k].reduce((p,u)=>p.then(()=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u[0];s.integrity=u[1];s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{got[k]=null;no({message:'Pustaka ekspor gagal dimuat, cek koneksi.'})};document.head.append(s)})),Promise.resolve());
 const csvC=v=>{let s=String(v??'');if(typeof v==='string'&&/^[=+\-@\t]/.test(s))s="'"+s;return /[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 async function out(filename,data){DL??=await self.claude?.use?.('downloads');if(!DL)throw{message:'Unduhan tidak tersedia di tampilan ini.'};await DL.save({filename,data});toast('File siap: '+filename)}
-async function exportR(t){const id=S.rep||'bulanan',R=report(id);if(!R.tables.length)throw{message:'Datanya belum selesai dimuat.'};const r=range(),fn=`${R.title.replace(/[^A-Za-z0-9 ]/g,'').replace(/ +/g,'_')}_${id==='target'?CFG.year:typeof CXR!=='undefined'&&CXR[id]&&CX?CX.asOf:r.from+'-'+r.to}`;
+async function exportR(t){const id=S.rep||'bulanan',R=report(id);if(!R.tables.length)throw{message:'Datanya belum selesai dimuat.'};const r=range(),fn=`${R.title.replace(/[^A-Za-z0-9 ]/g,'').replace(/ +/g,'_')}_${id==='target'?CFG.year:id==='ca'&&AQ?aqP()[0]+(aqP().length>1?'_'+aqM():''):typeof CXR!=='undefined'&&CXR[id]&&CX?CX.asOf:r.from+'-'+r.to}`;
  if(t==='csv')return out(fn+'.csv','\ufeff'+[[R.title],[R.sub],...R.tables.flatMap(x=>[[],[x.name],x.cols,...x.rows])].map(l=>l.map(csvC).join(',')).join('\r\n'));
  if(t==='xlsx'){await load('x');const w=XLSX.utils.book_new();for(const x of R.tables){const s=XLSX.utils.aoa_to_sheet([[R.title],[R.sub],[],x.cols,...x.rows]);s['!cols']=x.cols.map((c,i)=>({wch:Math.min(48,Math.max(c.length+2,...x.rows.slice(0,200).map(q=>String(q[i]??'').length+3)))}));for(const c in s)if(c[0]!=='!'&&s[c].t==='n')s[c].z=Number.isInteger(s[c].v)?'#,##0':'#,##0.00';XLSX.utils.book_append_sheet(w,s,x.name.slice(0,31))}return out(fn+'.xlsx',XLSX.write(w,{type:'array',bookType:'xlsx'}))}
  await load('p');const d=new jspdf.jsPDF({orientation:'landscape',unit:'pt',format:'a4'}),tx=s=>String(s).replace(/[–—]/g,'-').replace(/·/g,'|').replace(/÷/g,'/').replace(/×/g,'x');d.setFillColor(57,57,57);d.rect(0,0,842,62,'F');{const L=$('.logo img');if(L?.naturalWidth)try{d.addImage(L,'PNG',690,13,130,130*L.naturalHeight/L.naturalWidth)}catch(e){console.warn('logo',e)}}d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(17);d.text(tx(R.title),36,29);d.setFont('helvetica','normal');d.setFontSize(10);d.text(tx(R.sub),36,47);let y=84;d.setTextColor(38,38,38);
@@ -97,6 +97,7 @@ async function importF(file){const box=$('#impres');try{if(file.size>5e6)throw{m
 
 /* ---- belanja per pelanggan ---- */
 const getCx=()=>SMP.crm();
+const getAq=()=>SMP.akq();
 /* ---- simpan pengaturan ---- */
 async function saveCfg(){const C=structuredClone(CFG),set=(p,v)=>{const a=p.split('.');let o=C;for(const k of a.slice(0,-1))o=o[k];o[a.at(-1)]=v};let ses=null;
  for(const e of $$('[data-cfg]')){const k=e.dataset.cfg;if(e.tagName==='SELECT'){set(k,e.value);continue}const v=+e.value;if(e.value===''||!(v>=0))return toast('Ada isian yang kosong atau bukan angka.',1);if(k.startsWith('season.')){(ses??=[])[+k.slice(7)]=v;continue}set(k,/^rev\.|^gp$|^opex$/.test(k)?Math.round(v*1e9):v)}
