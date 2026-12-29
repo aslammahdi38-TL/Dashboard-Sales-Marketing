@@ -26,13 +26,12 @@ const wtime=t=>t?new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Makassar',day:'
 /* angka target bawaan dibaca dari data/ref.json (hasil file Target 2027), bukan ditulis di kode */
 const DEF={year:2027,rev:{TK:0,MYNO:0,GRAFIKA:0,MAMU:0},gp:0,opex:0,portion:0,outlets:[],
  w:{rev:40,gp:30,opex:15,por:15},rule:{rev:'higher',gp:'higher',opex:'lower',por:'higher'},lo:{rev:95,gp:95,opex:70,por:95},hi:{rev:110,gp:110,opex:100,por:120},
- crmDays:[31,61,91],cap:100,green:100,amber:90,under:70,minComplete:90,porNum:['MYNO','GRAFIKA'],porDen:['TK','MYNO','GRAFIKA'],porValid:false,season:null,grafikaStart:20270101,uniq:'phone',
- rfm:{r:[60,30,14,7],f:[2,4,8,15],m:[1e6,3e6,1e7,3e7]},
- seg:[['Champions',4,5,4,5,4,5],['Loyal Customers',3,5,4,5,2,5],['Can\'t Lose Them',1,2,4,5,4,5],['Potential Loyalists',4,5,2,3,1,5],['New Customers',5,5,1,1,1,5],['Promising Customers',3,4,1,1,1,5],['At Risk',1,3,2,5,2,5],['Hibernating',2,3,1,3,1,5],['Lost Customers',1,1,1,5,1,5]],sources:[]};
+ crmDays:[31,90,180],cap:100,green:100,amber:90,under:70,minComplete:90,porNum:['MYNO','GRAFIKA'],porDen:['TK','MYNO','GRAFIKA'],porValid:false,season:null,grafikaStart:20270101,uniq:'phone',
+ seg4:{top:100,loyal:3},tren:10,sources:[]};
 let CFG=structuredClone(DEF);
 const S={view:'overview',preset:'ytd',from:0,to:0,brand:'kpi',store:'all',grain:'auto',role:'admin',tab:{}};
 let F=[],NT=[],REF=null,BASE=null,ASOF=0,SYNC={};      // F: [d,s,b,net,cogs,disc,refund,qty]
-const LIVE={expenses:[],campaigns:[],leads:[],crm:[],customers:[],actions:[],moka_days:[],sync_logs:[],audit:[]}; let REG=null,CUS=null,DBOK=null;
+const LIVE={expenses:[],campaigns:[],leads:[],crm:[],customers:[],actions:[],mom:[],pica:[],moka_days:[],sync_logs:[],audit:[]}; let REG=null,CUS=null,DBOK=null;
 const sIx=id=>REF.stores.findIndex(s=>s.id===id), sName=i=>REF.stores[i]?.n||'?';
 /* Gabungkan snapshot + hari yang disinkron manual. Satu hari = satu dokumen, jadi transaksi tidak mungkin dobel. */
 /* toko baru: outlet MOKA ditambahkan di akhir daftar, targetnya dipindah dari baris toko baru di file Target 2027 */
@@ -131,14 +130,8 @@ const cRep=m=>{const o={};for(const r of REF.cust.rep)if(r[0]===m)o[r[1]]={act:r
 const CM=()=>[...new Set(REF.cust.rep.map(r=>r[0]))].sort();
 const mLab=m=>MO[+m.slice(5)-1]+" '"+m.slice(2,4);
 function phone(p){let s=String(p||'').replace(/\D/g,'');if(s.startsWith('62'))s=s.slice(2);return s.replace(/^0+/,'')}
-function rfm(c){const q=(v,cut)=>1+cut.filter(x=>v>=x).length;if(!num(c.rd)||!num(c.f)||!num(c.m))return null;
- const r=1+CFG.rfm.r.filter(x=>c.rd<=x).length,f=q(c.f,CFG.rfm.f),m=q(c.m,CFG.rfm.m);const s=CFG.seg.find(g=>r>=g[1]&&r<=g[2]&&f>=g[3]&&f<=g[4]&&m>=g[5]&&m<=g[6]);return{r,f,m,s:s?s[0]:'Belum terklasifikasi'}}
-function customers(){const out=[];const st=id=>REF.stores.find(s=>s.id===id)?.n||null;
- for(const c of CUS?.rows||[]){const both=num(c.f_lm)&&num(c.f_mtd),last=c.last?un(c.last):null;out.push({id:c.id,n:c.n,code:c.k,store:st(c.s),last,rd:last?days(last,un(CUS.asOf))-1:num(c.f_mtd)?24:null,f:both?c.f_lm+c.f_mtd:null,m:both?c.v_lm+c.v_mtd:null,net12:c.net12??null,avg:c.avg??null,aov:both&&c.f_lm+c.f_mtd>0?(c.v_lm+c.v_mtd)/(c.f_lm+c.f_mtd):null,st:c.st||(c.back?'Aktif kembali':c.mtd>0||c.f_mtd?'Aktif':null),lost:c.lost,src:'moka'})}
- for(const c of LIVE.customers){const last=un(c.last)||null;out.push({doc:c.id,id:c.cid||c.id.slice(0,8),n:c.name,phone:c.phone,email:c.email,loc:c.location,gender:c.gender,dob:c.dob,store:c.store,first:c.first,last,rd:last?Math.max(0,days(last,today())-1):null,f:c.trx!==''&&c.trx!=null?+c.trx:null,m:c.spend!==''&&c.spend!=null?+c.spend:null,net12:c.spend!==''&&c.spend!=null?+c.spend:null,aov:+c.trx>0&&c.spend?+c.spend/+c.trx:null,brand:c.brand,st:c.status,source:c.source,pic:c.pic,src:'app'})}
- for(const c of out)c.rfm=rfm(c);return out}
 /* ---- akuisisi ---- */
 function cac(ms){let cost=0,n=0,ok=[];for(const m of ms){const i=+m.slice(5)-1;if(!m.startsWith('2026'))continue;const M=REF.met,a=M.waCost[i],b=M.igAds[i],c=M.igKol[i];if(num(a)&&num(b)&&num(c)){cost+=a+b+c;n+=aqBln(m)??cReg(m).b;ok.push(m)}}return ok.length&&n?{cost,n,cac:cost/n,ok}:null}
 const monthsIn=r=>{const a=[];eachMonth(r,(m,f,y)=>a.push(`${y}-${String(m+1).padStart(2,'0')}`));return a};
 /* ---- action plan ---- */
-const apSt=a=>a.status!=='Completed'&&un(a.due)&&un(a.due)<today()?'Overdue':a.status||'Open';
+const AP_OK=['Completed','Done'], apSt=a=>!AP_OK.includes(a.status)&&un(a.due)&&un(a.due)<today()?'Overdue':a.status||'Open';
